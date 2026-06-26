@@ -1,0 +1,83 @@
+@page
+@model TimTroProMaxApplication.Pages.Auth.VerifyEmailModel
+@{
+    ViewData["Title"] = "Xác thực email";
+    Layout = "~/Pages/Shared/_AuthLayout.cshtml";
+}
+
+<!-- Background Pattern -->
+<div class="auth-bg">
+    <div class="auth-bg-pattern"></div>
+    <div class="auth-bg-overlay"></div>
+</div>
+
+<!-- Main Container -->
+<div class="auth-container">
+    <!-- Left Side - Branding -->
+    <div class="auth-left">
+        <div class="auth-brand">
+            <div class="auth-logo">
+                <i class="fas fa-home"></i>
+                <span>TimTro ProMax</span>
+            </div>
+            <h1 class="auth-title">Xác thực email</h1>
+            <p class="auth-subtitle">Vui lòng xác thực email để hoàn tất đăng ký tài khoản</p>
+        </div>
+    </div>
+
+    <!-- Right Side - Verification Form -->
+    <div class="auth-right">
+        <div class="auth-form-container">
+            @if (Model.IsSuccess)
+            {
+                <!-- Success Message -->
+                <div class="verification-success">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Xác thực thành công!</h2>
+                    <p>Email của bạn đã được xác thực thành công. Bây giờ bạn có thể đăng nhập vào tài khoản.</p>
+                    <a asp-page="./Login" class="btn btn-primary btn-full">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Đăng nhập ngay
+                    </a>
+                </div>
+            }
+            else
+            {
+                <!-- Error Message -->
+                <div class="verification-error">
+                    <div class="error-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h2>Xác thực thất bại</h2>
+                    <p>@Model.Message</p>
+                    <div class="verification-actions">
+                        <a asp-page="./Login" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i>
+                            Quay lại đăng nhập
+                        </a>
+                        <a asp-page="./Register" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i>
+                            Đăng ký tài khoản mới
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto redirect after 5 seconds if success
+        @if (Model.IsSuccess)
+        {
+            <text>
+            setTimeout(function() {
+                window.location.href = '@Url.Page("./Login")';
+            }, 5000);
+            </text>
+        }
+    </script>
+}

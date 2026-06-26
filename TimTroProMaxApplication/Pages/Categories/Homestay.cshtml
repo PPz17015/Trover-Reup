@@ -1,0 +1,730 @@
+@page
+@model TimTroProMaxApplication.Pages.Categories.HomestayModel
+@{
+    ViewData["Title"] = "Homestay cho thuê theo ngày";
+    ViewData["Description"] = "Tìm kiếm homestay cho thuê theo ngày với giá tốt nhất";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/categories.css">
+    <style>
+        /* VIP Special Styling - Highest Priority */
+        .vip-special {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(220, 38, 38, 0.3);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vip-special .listing-content {
+            display: flex;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .vip-special .listing-image {
+            width: 400px;
+            height: 300px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .vip-special .listing-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .vip-special .listing-info {
+            flex: 1;
+        }
+
+        .vip-special .listing-title {
+            color: #dc2626;
+            font-weight: bold;
+            font-size: 20px;
+            line-height: 1.3;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vip-special .price {
+            font-size: 24px;
+            color: #dc2626;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .vip-special-badge {
+            background: #dc2626;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+
+        /* VIP 1 Styling - Second Highest (Màu hồng, in hoa) */
+        .vip-1 {
+            background: linear-gradient(135deg, #fdf2f8 0%, #ffffff 100%);
+            border-radius: 12px;
+            box-shadow: 0 6px 24px rgba(236, 72, 153, 0.2);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vip-1 .listing-content {
+            display: flex;
+            gap: 25px;
+            padding: 25px;
+        }
+
+        .vip-1 .listing-image {
+            width: 350px;
+            height: 250px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .vip-1 .listing-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .vip-1 .listing-info {
+            flex: 1;
+        }
+
+        .vip-1 .listing-title {
+            color: #ec4899;
+            font-weight: bold;
+            font-size: 18px;
+            line-height: 1.3;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vip-1 .price {
+            font-size: 22px;
+            color: #ec4899;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .vip-1-badge {
+            background: #ec4899;
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 6px 14px;
+        }
+
+        /* VIP 2 Styling (Màu cam, in hoa) */
+        .vip-2 {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(249, 115, 22, 0.15);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vip-2 .listing-content {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .vip-2 .listing-image {
+            width: 300px;
+            height: 220px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .vip-2 .listing-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .vip-2 .listing-info {
+            flex: 1;
+        }
+
+        .vip-2 .listing-title {
+            color: #f97316;
+            font-weight: bold;
+            font-size: 17px;
+            line-height: 1.3;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vip-2 .price {
+            font-size: 20px;
+            color: #f97316;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .vip-2-badge {
+            background: #f97316;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            padding: 5px 12px;
+        }
+
+        /* VIP 3 Styling (Màu xanh, in hoa) */
+        .vip-3 {
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vip-3 .listing-content {
+            display: flex;
+            gap: 18px;
+            padding: 18px;
+        }
+
+        .vip-3 .listing-image {
+            width: 280px;
+            height: 200px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .vip-3 .listing-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .vip-3 .listing-info {
+            flex: 1;
+        }
+
+        .vip-3 .listing-title {
+            color: #3b82f6;
+            font-weight: bold;
+            font-size: 16px;
+            line-height: 1.3;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vip-3 .price {
+            font-size: 18px;
+            color: #3b82f6;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .vip-3-badge {
+            background: #3b82f6;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            padding: 4px 10px;
+        }
+
+        /* VIP Badge */
+        .vip-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 2;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Listing Cards - Default styling for non-VIP */
+        .listing-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .listing-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .listing-content {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .listing-image {
+            position: relative;
+            width: 200px;
+            height: 150px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .listing-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-count {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .listing-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .listing-title {
+            margin-bottom: 10px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Remove underline from links in listing cards and sidebar */
+        .listing-title a,
+        .latest-listings a,
+        .listing-image a {
+            text-decoration: none;
+            color: inherit;
+        }
+        .listing-title a:hover,
+        .latest-listings a:hover,
+        .listing-image a:hover {
+            text-decoration: none;
+        }
+
+        .listing-details {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 8px;
+        }
+
+        .price {
+            color: #dc2626;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .area {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .location {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            flex: 1;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 15px;
+        }
+
+        .contact-person {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: #e5e7eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .time {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .contact-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .contact-btn:hover {
+            background: #059669;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            flex-shrink: 0;
+        }
+
+        .sidebar > div {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar a {
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .sidebar a:hover {
+            color: #2563eb;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .listing-content {
+                flex-direction: column;
+            }
+
+            .listing-image {
+                width: 100%;
+                height: 200px;
+            }
+
+            .contact-info {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            /* VIP Responsive */
+            .vip-special .listing-content,
+            .vip-1 .listing-content,
+            .vip-2 .listing-content,
+            .vip-3 .listing-content {
+                flex-direction: column;
+            }
+
+            .vip-special .listing-image {
+                width: 100%;
+                height: 250px;
+            }
+
+            .vip-1 .listing-image {
+                width: 100%;
+                height: 220px;
+            }
+
+            .vip-2 .listing-image {
+                width: 100%;
+                height: 200px;
+            }
+
+            .vip-3 .listing-image {
+                width: 100%;
+                height: 180px;
+            }
+
+            .vip-special .listing-content {
+                padding: 20px;
+            }
+
+            .vip-1 .listing-content {
+                padding: 18px;
+            }
+
+            .vip-2 .listing-content {
+                padding: 16px;
+            }
+
+            .vip-3 .listing-content {
+                padding: 14px;
+            }
+        }
+    </style>
+}
+
+<section class="categories-page">
+        <div class="container">
+        <div class="content-wrapper">
+            <div class="main-content">
+                <div class="page-header">
+                    <h1>Homestay cho thuê theo ngày</h1>
+                    <p>Có @Model.TotalListings tin đăng cho thuê homestay</p>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active">Đề xuất</button>
+                    <button class="filter-tab">Mới đăng</button>
+                </div>
+
+                <div class="listings-container">
+                    @if (Model.FeaturedListings.Count == 0)
+                    {
+                        <div class="no-listings">
+                            <p>Hiện chưa có tin đăng homestay nào.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var listing in Model.FeaturedListings)
+                        {
+                            var vipClass = Model.GetVipClass(listing.VipRank);
+                            var vipBadge = Model.GetVipBadge(listing.VipRank);
+                            var coverImage = !string.IsNullOrEmpty(listing.CoverImage) 
+                                ? listing.CoverImage 
+                                : "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=300&fit=crop";
+                            
+                            <div class="listing-card @vipClass">
+                                
+                                <div class="listing-content">
+                                    <div class="listing-image">
+                                        <a asp-page="/Detail/Detail" asp-route-id="@listing.ListingId" title="Xem chi tiết">
+                                            <img src="@coverImage" alt="@listing.Title" loading="lazy">
+                                        </a>
+                                        <div class="image-count">📷 @(listing.ImageCount > 0 ? listing.ImageCount : 1)</div>
+                                    </div>
+                                    
+                                    <div class="listing-info">
+                                        <h3 class="listing-title">
+                                            <a asp-page="/Detail/Detail" asp-route-id="@listing.ListingId">@listing.Title</a>
+                                        </h3>
+                                        
+                                        <div class="listing-details">
+                                            <span class="price">@listing.DisplayPriceWithUnit</span>
+                                            <span class="area">@((int)listing.AreaM2) m²</span>
+                                        </div>
+                                        
+                                        <div class="location">📍 @listing.ProvinceName, @listing.WardName</div>
+                                        
+                                        <p class="description">@(listing.Description?.Length > 150 ? listing.Description.Substring(0, 150) + "..." : listing.Description)</p>
+                                        
+                                        <div class="contact-info">
+                                            <div class="contact-person">
+                                                <div class="avatar">👤</div>
+                                                <div class="contact-details">
+                                                    <span class="name">@listing.OwnerName</span>
+                                                    <span class="time">@Model.GetTimeAgo(listing.CreatedAt)</span>
+                                                </div>
+                                            </div>
+                                            <button class="contact-btn" onclick="callPhone('@listing.OwnerPhone')">@listing.OwnerPhone</button>
+                                        </div>
+                </div>
+            </div>
+        </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <aside class="sidebar">
+                <div class="price-filter">
+                    <h3>Xem theo khoảng giá</h3>
+                    <ul>
+                        <li><a href="?price=0-1">Dưới 1 triệu/ngày</a></li>
+                        <li><a href="?price=1-2">Từ 1 - 2 triệu/ngày</a></li>
+                        <li><a href="?price=2-3">Từ 2 - 3 triệu/ngày</a></li>
+                        <li><a href="?price=3-5">Từ 3 - 5 triệu/ngày</a></li>
+                        <li><a href="?price=5-7">Từ 5 - 7 triệu/ngày</a></li>
+                        <li><a href="?price=7-10">Từ 7 - 10 triệu/ngày</a></li>
+                        <li><a href="?price=10-15">Từ 10 - 15 triệu/ngày</a></li>
+                        <li><a href="?price=15+">Trên 15 triệu/ngày</a></li>
+                    </ul>
+                </div>
+
+                <div class="area-filter">
+                    <h3>Xem theo diện tích</h3>
+                    <ul>
+                        <li><a href="?area=0-30">Dưới 30 m²</a></li>
+                        <li><a href="?area=30-50">Từ 30 - 50m²</a></li>
+                        <li><a href="?area=50-80">Từ 50 - 80m²</a></li>
+                        <li><a href="?area=80-120">Từ 80 - 120m²</a></li>
+                        <li><a href="?area=120-200">Từ 120 - 200m²</a></li>
+                        <li><a href="?area=200+">Trên 200m²</a></li>
+                    </ul>
+                </div>
+
+                <div class="latest-listings">
+                    <h3>Tin mới đăng</h3>
+                    @foreach (var recent in Model.RecentListings.Take(3))
+                    {
+                        <div class="mini-listing">
+                            <a asp-page="/Detail/Detail" asp-route-id="@recent.ListingId" title="Xem chi tiết">
+                                <img src="@(recent.CoverImage ?? "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=60&h=45&fit=crop")" alt="@recent.Title">
+                            </a>
+                            <div class="mini-info">
+                                <h4>
+                                    <a asp-page="/Detail/Detail" asp-route-id="@recent.ListingId">
+                                        @(recent.Title.Length > 30 ? recent.Title.Substring(0, 30) + "..." : recent.Title)
+                                    </a>
+                                </h4>
+                                <span class="mini-price">@recent.DisplayPriceWithUnit</span>
+                                <span class="mini-time">@Model.GetTimeAgo(recent.CreatedAt)</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </aside>
+            </div>
+        </div>
+    </section>
+
+@section Scripts {
+    <script>
+        // Filter tab functionality
+        document.addEventListener("DOMContentLoaded", () => {
+            const filterTabs = document.querySelectorAll(".filter-tab");
+            const listings = document.querySelectorAll(".listing-card");
+
+            filterTabs.forEach((tab) => {
+                tab.addEventListener("click", function () {
+                    // Remove active class from all tabs
+                    filterTabs.forEach((t) => t.classList.remove("active"));
+                    // Add active class to clicked tab
+                    this.classList.add("active");
+
+                    // Simple filter simulation
+                    const filterType = this.textContent.toLowerCase();
+
+                    if (filterType === "đề xuất") {
+                        // Show all listings in VIP order (already sorted)
+                        listings.forEach((listing) => {
+                            listing.style.display = "block";
+                        });
+                    } else if (filterType === "mới đăng") {
+                        // Sort by creation date (newest first)
+                        const listingsArray = Array.from(listings);
+                        listingsArray.sort((a, b) => {
+                            const dateA = new Date(a.querySelector('.property-meta .date')?.textContent?.replace('Đăng: ', '') || '');
+                            const dateB = new Date(b.querySelector('.property-meta .date')?.textContent?.replace('Đăng: ', '') || '');
+                            return dateB - dateA; // Newest first
+                        });
+                        
+                        // Reorder in DOM
+                        const container = listings[0].parentNode;
+                        listingsArray.forEach((listing, index) => {
+                            container.appendChild(listing);
+                            listing.style.display = "block";
+                        });
+                    }
+                });
+            });
+
+            // Contact button functionality
+            const contactBtns = document.querySelectorAll(".contact-btn");
+            contactBtns.forEach((btn) => {
+                btn.addEventListener("click", function () {
+                    const phone = this.textContent;
+                    window.location.href = `tel:${phone}`;
+                });
+            });
+        });
+
+        function callPhone(phone) {
+            window.location.href = `tel:${phone}`;
+        }
+    </script>
+}

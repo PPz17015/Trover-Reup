@@ -1,0 +1,932 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.Payment.IndexModel
+@{
+    ViewData["Title"] = "Thanh toán";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+@Html.AntiForgeryToken()
+
+@if (!string.IsNullOrEmpty(Model.SpecialVipMessage))
+{
+    <!-- VIP Gift Modal -->
+    <div class="modal fade show" id="vipGiftModal" tabindex="-1" aria-labelledby="vipGiftModalLabel" aria-hidden="false" style="display: block; background-color: rgba(0,0,0,0.8);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 20px; border: none; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+                <div class="modal-body text-center p-5" style="background: linear-gradient(135deg, #28a745, #20c997); color: white;">
+                    <div class="mb-4">
+                        <i class="fas fa-gift" style="font-size: 4rem; color: #fff; text-shadow: 0 4px 8px rgba(0,0,0,0.3);"></i>
+                    </div>
+                    <h2 class="modal-title mb-3" style="font-weight: 700; font-size: 2rem; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">
+                        🎉 Chúc Mừng!
+                    </h2>
+                    <p class="mb-4" style="font-size: 1.2rem; font-weight: 500; opacity: 0.95;">
+                        @Model.SpecialVipMessage
+                    </p>
+                    <div class="mb-4">
+                        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 12px; backdrop-filter: blur(10px);">
+                            <i class="fas fa-crown me-2" style="color: #ffd700;"></i>
+                            <span style="font-weight: 600; font-size: 1.1rem;">Gói VIP Đặc Biệt 1 Tuần</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-light btn-lg px-5 py-3" data-bs-dismiss="modal" style="border-radius: 50px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                        <i class="fas fa-check me-2"></i>
+                        Tuyệt vời!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto close modal after 5 seconds
+        setTimeout(function() {
+            var modal = document.getElementById('vipGiftModal');
+            if (modal) {
+                var bsModal = bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal);
+                bsModal.hide();
+            }
+        }, 5000);
+    </script>
+}
+
+@if (Model.HasActiveVip)
+{
+    <div class="alert alert-info" role="alert" style="margin: 20px; border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(13, 202, 240, 0.3);">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-crown me-3" style="font-size: 1.5rem; color: #0dcaf0;"></i>
+            <div>
+                <h5 class="alert-heading mb-1" style="color: #0c5460; font-weight: 600;">Tài khoản VIP Active</h5>
+                <p class="mb-0" style="color: #0c5460;">Tài khoản của bạn đang có gói VIP hoạt động. Bạn có thể mua thêm gói để gia hạn thời gian VIP.</p>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+.pricing-table {
+    max-width: 2000px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    overflow: hidden;
+}
+.container{
+    max-width: 1550px;
+}
+
+.pricing-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+}
+
+.pricing-header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.pricing-header p {
+    margin: 0.5rem 0 0 0;
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+    width: 100%;
+    padding: 2.5rem;
+}
+
+.pricing-column {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    position: relative;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    min-height: 550px;
+}
+
+.pricing-column:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    z-index: 10;
+}
+
+.package-header {
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+    color: white;
+    position: relative;
+    border-radius: 12px 12px 0 0;
+}
+
+.package-header.vip-top { background: linear-gradient(135deg, #ff6b6b, #ee5a24); }
+.package-header.vip1 { background: linear-gradient(135deg, #ff9ff3, #f368e0); }
+.package-header.vip2 { background: linear-gradient(135deg, #ffa726, #ff9800); }
+.package-header.vip3 { background: linear-gradient(135deg, #42a5f5, #1976d2); }
+
+.package-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 0.6rem 0;
+}
+
+.package-stars {
+    font-size: 1.2rem;
+    margin-bottom: 0.8rem;
+}
+
+.pricing-rows {
+    padding: 0 1rem !important;
+    margin: 0 !important;
+    flex: 1;
+}
+
+.pricing-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 1.1rem 0.5rem 1.1rem 0 !important;
+    border-bottom: 1px solid #f3f4f6;
+    transition: background-color 0.2s ease;
+    min-height: 90px;
+    height: auto;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.pricing-row:hover {
+    background-color: #f9fafb;
+}
+
+.pricing-row:last-child {
+    border-bottom: none;
+}
+
+.row-label {
+    font-weight: 500 !important;
+    color: #374151 !important;
+    white-space: nowrap !important;
+    flex: 0 0 60% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 1rem !important;
+    text-align: left !important;
+    position: relative !important;
+    left: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.row-value {
+    font-weight: 600 !important;
+    color: #1f2937 !important;
+    white-space: nowrap !important;
+    flex: 0 0 40% !important;
+    text-align: right !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    font-size: 0.95rem !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    position: relative !important;
+    right: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.price-value {
+    color: #dc2626;
+    font-size: 1.1rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.discount {
+    text-decoration: line-through;
+    color: #9ca3af;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.discount-badge {
+    background: #10b981;
+    color: white;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.row-value > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    gap: 0.25rem !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.check-icon {
+    color: #10b981 !important;
+    font-weight: bold !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.check-icon.disabled {
+    color: #d1d5db !important;
+}
+
+/* Reset tất cả padding và margin cho các element con */
+.pricing-row * {
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.pricing-row span {
+    padding: 0 !important;
+    margin: 0 !important;
+    display: inline-block !important;
+}
+
+.pricing-row div {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Override Bootstrap nếu có */
+.pricing-table .row,
+.pricing-table .col,
+.pricing-table .container,
+.pricing-table .container-fluid {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Đảm bảo nội dung sát lề trái tuyệt đối */
+.pricing-row {
+    position: relative !important;
+}
+
+.pricing-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 100%;
+    background: transparent;
+    z-index: 1;
+}
+
+.row-label {
+    position: relative !important;
+    z-index: 2 !important;
+    transform: translateX(0) !important;
+}
+
+/* Màu sắc tiêu đề theo cấp độ VIP */
+.vip-top .row-value[style*="color: #dc2626"] {
+    color: #dc2626 !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+}
+
+.vip1 .row-value[style*="color: #e91e63"] {
+    color: #e91e63 !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+}
+
+.vip2 .row-value[style*="color: #ff9800"] {
+    color: #ff9800 !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+}
+
+.vip3 .row-value[style*="color: #2196f3"] {
+    color: #2196f3 !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+}
+
+/* Màu sắc cho phần "Màu sắc tiêu đề" theo từng VIP */
+.vip-top .pricing-row:nth-child(4) .row-label {
+    color: #dc2626 !important;
+    font-weight: 600 !important;
+}
+
+.vip1 .pricing-row:nth-child(4) .row-label {
+    color: #e91e63 !important;
+    font-weight: 600 !important;
+}
+
+.vip2 .pricing-row:nth-child(4) .row-label {
+    color: #ff9800 !important;
+    font-weight: 600 !important;
+}
+
+.vip3 .pricing-row:nth-child(4) .row-label {
+    color: #2196f3 !important;
+    font-weight: 600 !important;
+}
+
+/* Màu sắc cho phần "Kích thước tin" theo từng VIP */
+.vip-top .pricing-row:nth-child(5) .row-label {
+    color: #dc2626 !important;
+    font-weight: 600 !important;
+}
+
+.vip1 .pricing-row:nth-child(5) .row-label {
+    color: #e91e63 !important;
+    font-weight: 600 !important;
+}
+
+.vip2 .pricing-row:nth-child(5) .row-label {
+    color: #ff9800 !important;
+    font-weight: 600 !important;
+}
+
+.vip3 .pricing-row:nth-child(5) .row-label {
+    color: #2196f3 !important;
+    font-weight: 600 !important;
+}
+
+.purchase-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 0 0 12px 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.purchase-btn:hover {
+    background: linear-gradient(135deg, #5a67d8, #6b46c1);
+    transform: translateY(-2px);
+}
+
+.purchase-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+.row-value{
+     display: flex;
+  flex-direction: column; 
+  gap: 8px;
+}
+
+/* Payment Modal Styles */
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.6) !important;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.payment-modal-content {
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    border: none;
+    overflow: hidden;
+}
+
+.payment-modal-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-bottom: none;
+    padding: 1.5rem 2rem;
+}
+
+.payment-modal-header .modal-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.payment-modal-header .btn-close {
+    filter: invert(1);
+    opacity: 0.8;
+}
+
+.payment-modal-header .btn-close:hover {
+    opacity: 1;
+}
+
+.payment-modal-body {
+    padding: 2rem;
+    background: white;
+}
+
+.payment-modal-footer {
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+    padding: 1.5rem 2rem;
+    border-radius: 0 0 16px 16px;
+}
+
+.duration-card {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: white;
+    min-height: 120px;
+}
+
+.duration-card:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+}
+
+.duration-card.border-primary {
+    border-color: #667eea !important;
+    background: linear-gradient(135deg, #f8f9ff 0%, #e8f0ff 100%);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+}
+
+.duration-card .card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+}
+
+.duration-card .price {
+    font-size: 1.3rem;
+    color: #667eea;
+    font-weight: 700;
+}
+
+.duration-card .text-muted {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+/* Ensure modal is centered and covers full screen */
+.modal {
+    z-index: 1055;
+}
+
+.modal-dialog {
+    margin: 1.75rem auto;
+    max-width: 600px;
+}
+
+@@media (max-width: 768px) {
+    .pricing-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 0.5rem;
+    }
+    
+    .pricing-column {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+    
+    .pricing-column:last-child {
+        margin-bottom: 0;
+    }
+    
+    .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+    
+    .payment-modal-header,
+    .payment-modal-body,
+    .payment-modal-footer {
+        padding: 1rem;
+    }
+    
+    .duration-card {
+        min-height: 100px;
+    }
+}
+</style>
+
+<section class="container" style="margin-top: 2rem; margin-bottom: 3rem;">
+    <div class="pricing-table" style="margin-top: 5rem;">
+        <div class="pricing-header">
+            <h1>Bảng giá gói VIP</h1>
+            <p>Chọn gói phù hợp để tin đăng của bạn nổi bật hơn</p>
+        </div>
+        
+        <div class="pricing-grid">
+            <!-- VIP Nổi Bật -->
+            <div class="pricing-column" data-tier="VIP_TOP_">
+                <div class="package-header vip-top">
+                    <div class="package-name">Tin VIP Nổi Bật</div>
+                    <div class="package-stars">★★★★★</div>
+                </div>
+                <div class="pricing-rows">
+                    <div class="pricing-row">
+                        <span class="row-label">Giá ngày</span>
+                        <span class="row-value price-value">50.000₫</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Giá tuần (7 ngày)</span>
+                        <span class="row-value price-value">315.000₫</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Giá tháng (30 ngày)</span>
+                        <div class="row-value">
+                            <span class="discount">1.500.000₫</span>
+                            <span class="price-value">1.200.000₫</span>
+                            <span class="discount-badge">Giảm 20%</span>
+                        </div>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Màu sắc tiêu đề</span>
+                        <span class="row-value" style="color: #dc2626; font-weight: bold;">MÀU ĐỎ, IN HOA</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Kích thước tin</span>
+                        <span class="row-value">Rất lớn</span>
+                    </div>
+                </div>
+                <button class="purchase-btn" data-tier="VIP_TOP_">Thanh toán</button>
+            </div>
+
+            <!-- VIP 1 -->
+            <div class="pricing-column" data-tier="VIP1_">
+                <div class="package-header vip1">
+                    <div class="package-name">Tin VIP 1</div>
+                    <div class="package-stars">★★★★☆</div>
+                </div>
+                <div class="pricing-rows">
+                    <div class="pricing-row">
+                        <span class="row-label">Giá ngày</span>
+                        <span class="row-value price-value">30.000₫</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Giá tuần (7 ngày)</span>
+                        <span class="row-value price-value">190.000₫</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Giá tháng (30 ngày)</span>
+                        <div class="row-value">
+                            <span class="discount">900.000₫</span>
+                            <span class="price-value">800.000₫</span>
+                            <span class="discount-badge">Giảm 11%</span>
+                        </div>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Màu sắc tiêu đề</span>
+                        <span class="row-value" style="color: #e91e63; font-weight: bold;">MÀU HỒNG, IN HOA</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Kích thước tin</span>
+                        <span class="row-value">Lớn</span>
+                    </div>
+                </div>
+                <button class="purchase-btn" data-tier="VIP1_">Thanh toán</button>
+            </div>
+
+            <!-- VIP 2 -->
+            <div class="pricing-column" data-tier="VIP2_">
+                <div class="package-header vip2">
+                    <div class="package-name">Tin VIP 2</div>
+                    <div class="package-stars">★★★☆☆</div>
+                </div>
+                <div class="pricing-rows">
+                    <div class="pricing-row">
+                        <span class="row-label">Giá ngày</span>
+                        <span class="row-value price-value">20.000₫</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Giá tuần (7 ngày)</span>
+                        <span class="row-value price-value">133.000₫</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Giá tháng (30 ngày)</span>
+                        <div class="row-value">
+                            <span class="discount">600.000₫</span>
+                            <span class="price-value">540.000₫</span>
+                            <span class="discount-badge">Giảm 10%</span>
+                        </div>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Màu sắc tiêu đề</span>
+                        <span class="row-value" style="color: #ff9800; font-weight: bold;">MÀU CAM, IN HOA</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Kích thước tin</span>
+                        <span class="row-value">Trung bình</span>
+                    </div>
+                </div>
+                <button class="purchase-btn" data-tier="VIP2_">Thanh toán</button>
+            </div>
+
+            <!-- VIP 3 -->
+            <div class="pricing-column" data-tier="VIP3_">
+                <div class="package-header vip3">
+                    <div class="package-name">Tin VIP 3</div>
+                    <div class="package-stars">★★☆☆☆</div>
+                </div>
+                <div class="pricing-rows">
+                    <div class="pricing-row">
+                        <span class="row-label">Giá ngày</span>
+                        <span class="row-value price-value">10.000₫</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Giá tuần (7 ngày)</span>
+                        <span class="row-value price-value">63.000₫</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Giá tháng (30 ngày)</span>
+                        <div class="row-value">
+                            <span class="discount">300.000₫</span>
+                            <span class="price-value">240.000₫</span>
+                            <span class="discount-badge">Giảm 20%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="pricing-row">
+                        <span class="row-label">Màu sắc tiêu đề</span>
+                        <span class="row-value" style="color: #2196f3; font-weight: bold;">MÀU XANH, IN HOA</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="row-label">Kích thước tin</span>
+                        <span class="row-value">Trung bình</span>
+                    </div>
+                   
+                </div>
+                <button class="purchase-btn" data-tier="VIP3_">Thanh toán</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Duration Selection Modal -->
+    <div class="modal fade" id="durationModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content payment-modal-content">
+                <div class="modal-header payment-modal-header">
+                    <h5 class="modal-title" id="modalTitle">Chọn thời gian duy trì - VIP Nổi Bật</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body payment-modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card duration-card h-100" data-days="3">
+                                <div class="card-body text-center d-flex flex-column justify-content-center">
+                                    <h6 class="card-title">3 ngày</h6>
+                                    <div class="price fw-bold text-primary mb-2" id="price3"></div>
+                                    <small class="text-muted">Tối thiểu</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card duration-card h-100" data-days="7">
+                                <div class="card-body text-center d-flex flex-column justify-content-center">
+                                    <h6 class="card-title">7 ngày</h6>
+                                    <div class="price fw-bold text-primary mb-2" id="price7"></div>
+                                    <small class="text-muted">Tuần</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card duration-card h-100" data-days="30">
+                                <div class="card-body text-center d-flex flex-column justify-content-center">
+                                    <h6 class="card-title">30 ngày</h6>
+                                    <div class="price fw-bold text-primary mb-2" id="price30"></div>
+                                    <small class="text-muted">Tháng</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer payment-modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" id="confirmPurchase">Xác nhận thanh toán</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Panel -->
+    <div class="card" id="loadingPanel" style="display:none; margin-top:16px;">
+        <div class="card-body text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Đang tạo đơn thanh toán...</p>
+        </div>
+    </div>
+    <script>
+        const packages = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Packages.Select(p => new { id = p.PackageId, code = p.Code, days = p.DurationDays, price = p.Price, name = p.Name })));
+
+        const tierMap = {
+            "VIP_TOP_": "VIP Nổi Bật",
+            "VIP1_": "VIP 1", 
+            "VIP2_": "VIP 2",
+            "VIP3_": "VIP 3"
+        };
+
+        const pricingData = {
+            "VIP_TOP_": { daily: 50000, weekly: 315000, monthly: 1200000, boost: 5000 },
+            "VIP1_": { daily: 30000, weekly: 190000, monthly: 800000, boost: 3000 },
+            "VIP2_": { daily: 20000, weekly: 133000, monthly: 540000, boost: 2000 },
+            "VIP3_": { daily: 10000, weekly: 63000, monthly: 240000, boost: 2000 }
+        };
+
+        let selectedTier = null;
+        let selectedDays = null;
+        let selectedPackageId = null;
+
+        function findPackage(tierPrefix, days) {
+            return packages.find(p => (p.code || '').startsWith(tierPrefix) && p.days === days);
+        }
+
+        function formatPrice(v) {
+            try { return new Intl.NumberFormat('vi-VN').format(v) + '₫'; } catch { return v + '₫'; }
+        }
+
+        function showDurationModal(tier) {
+            console.log('showDurationModal called with tier:', tier);
+            selectedTier = tier;
+            const tierName = tierMap[tier];
+            document.getElementById('modalTitle').innerText = `Chọn thời gian duy trì - ${tierName}`;
+            
+            const prices = pricingData[tier];
+            document.getElementById('price3').innerHTML = formatPrice(prices.daily * 3);
+            document.getElementById('price7').innerHTML = formatPrice(prices.weekly);
+            document.getElementById('price30').innerHTML = formatPrice(prices.monthly);
+            
+            // Reset selection
+            document.querySelectorAll('.duration-card').forEach(card => {
+                card.classList.remove('border-primary', 'bg-light');
+            });
+            document.getElementById('confirmPurchase').disabled = true;
+            
+            // Show modal with custom backdrop
+            const modalElement = document.getElementById('durationModal');
+            console.log('Modal element:', modalElement);
+            if (modalElement) {
+                const modal = new bootstrap.Modal(modalElement, {
+                    backdrop: 'static',
+                    keyboard: false,
+                    focus: true
+                });
+                console.log('Modal instance:', modal);
+                modal.show();
+                
+                // Add custom backdrop styling after modal is shown
+                modalElement.addEventListener('shown.bs.modal', function() {
+                    const backdrop = document.querySelector('.modal-backdrop');
+                    if (backdrop) {
+                        backdrop.classList.add('modal-backdrop');
+                    }
+                });
+            } else {
+                console.error('Modal element not found!');
+            }
+        }
+
+        // Purchase button click handlers
+        document.querySelectorAll('.purchase-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                console.log('Purchase button clicked');
+                const tier = btn.dataset.tier;
+                console.log('Selected tier:', tier);
+                showDurationModal(tier);
+            });
+        });
+
+        // Duration card selection
+        document.querySelectorAll('.duration-card').forEach(card => {
+            card.addEventListener('click', () => {
+                // Remove previous selection
+                document.querySelectorAll('.duration-card').forEach(c => {
+                    c.classList.remove('border-primary', 'bg-light');
+                });
+                
+                // Add selection to clicked card
+                card.classList.add('border-primary', 'bg-light');
+                
+                selectedDays = parseInt(card.dataset.days);
+                const pkg = findPackage(selectedTier, selectedDays);
+                
+                if (!pkg) {
+                    alert('Gói chưa được cấu hình trong hệ thống.');
+                    return;
+                }
+                
+                selectedPackageId = pkg.id;
+                document.getElementById('confirmPurchase').disabled = false;
+            });
+        });
+
+        // Handle modal close events
+        document.getElementById('durationModal').addEventListener('hidden.bs.modal', function() {
+            // Reset selection when modal is closed
+            selectedTier = null;
+            selectedDays = null;
+            selectedPackageId = null;
+            document.querySelectorAll('.duration-card').forEach(card => {
+                card.classList.remove('border-primary', 'bg-light');
+            });
+            document.getElementById('confirmPurchase').disabled = true;
+        });
+
+        // Confirm purchase
+        document.getElementById('confirmPurchase').addEventListener('click', async () => {
+            if (!selectedPackageId) {
+                alert('Chưa chọn gói.');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loadingPanel').style.display = 'block';
+            const modalElement = document.getElementById('durationModal');
+            const modal = bootstrap.Modal.getInstance(modalElement);
+            if (modal) {
+                modal.hide();
+            }
+
+            try {
+                console.log('Sending request with packageId:', selectedPackageId);
+                const res = await fetch(window.location.pathname + '?handler=CreateOrderAjax', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    },
+                    body: JSON.stringify({ packageId: selectedPackageId })
+                });
+                
+                console.log('Response status:', res.status);
+                console.log('Response headers:', res.headers);
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                }
+
+                const data = await res.json();
+                
+                if (data.success) {
+                    window.location.href = data.payUrl;
+                } else {
+                    alert(data.message || 'Không thể tạo đơn thanh toán');
+                }
+            } catch (err) {
+                console.error('Payment error:', err);
+                alert('Lỗi: ' + err.message);
+            } finally {
+                document.getElementById('loadingPanel').style.display = 'none';
+            }
+        });
+
+        // Add hover effects to duration cards
+        document.querySelectorAll('.duration-card').forEach(card => {
+            card.style.cursor = 'pointer';
+            card.style.transition = 'all 0.2s ease';
+            
+            card.addEventListener('mouseenter', () => {
+                if (!card.classList.contains('border-primary')) {
+                    card.style.borderColor = '#dee2e6';
+                    card.style.backgroundColor = '#f8f9fa';
+                }
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                if (!card.classList.contains('border-primary')) {
+                    card.style.borderColor = '';
+                    card.style.backgroundColor = '';
+                }
+            });
+        });
+    </script>
+</section>
+
+

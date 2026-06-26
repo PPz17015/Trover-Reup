@@ -1,0 +1,29 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.User.NotiModel
+@{
+    ViewData["Title"] = "Thông báo";
+    ViewData["Description"] = "Thông báo từ hệ thống Trover";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user.css">
+}
+
+    <section class="user-page">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title">Thông báo</h1>
+                <div class="btn-group">
+                    <button class="btn btn-outline btn-sm" id="markAllRead"><i class="fas fa-check-double"></i> Đánh dấu tất cả đã đọc</button>
+                    <button class="btn btn-outline btn-sm" id="clearAll"><i class="fas fa-broom"></i> Xóa tất cả</button>
+                </div>
+            </div>
+            <div class="list" id="notificationsList"></div>
+        </div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/notifications.js"></script>
+}
+

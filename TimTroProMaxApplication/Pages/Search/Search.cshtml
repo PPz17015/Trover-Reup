@@ -1,0 +1,345 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.Search.DetailModel
+@{
+}
+<!DOCTYPE html>
+<html lang="vi-VN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả tìm kiếm - Trover</title>
+    <meta name="description" content="Kết quả tìm kiếm phòng trọ, căn hộ, nhà nguyên căn trên Trover">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../../logo.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../../assets/css/homepage.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/search-results.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container">
+            <div class="header-content">
+                <!-- Logo -->
+                <div class="logo">
+                    <a href="../../Homepage/index.html">
+                        <img src="../../logo.png" alt="Trover" class="logo-img">
+                        <span class="logo-text">Trover</span>
+                    </a>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="../../Homepage/index.html" class="nav-link">Trang chủ</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link active">Tìm trọ <i class="fas fa-chevron-down"></i></a>
+                            <div class="dropdown-menu">
+                                <a href="#" class="dropdown-link">Phòng trọ</a>
+                                <a href="#" class="dropdown-link">Căn hộ</a>
+                                <a href="#" class="dropdown-link">Nhà nguyên căn</a>
+                                <a href="#" class="dropdown-link">Căn hộ mini</a>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">Đăng tin</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">Hỗ trợ</a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- User Actions -->
+                <div class="user-actions">
+                    <a href="../../authentication/login.html" class="btn btn-outline">Đăng nhập</a>
+                    <a href="../../authentication/register.html" class="btn btn-primary">Đăng ký</a>
+                </div>
+
+                <!-- Mobile Menu Toggle -->
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search Results Section -->
+    <section class="search-results">
+        <div class="container">
+            <div class="search-results-content">
+                <!-- Breadcrumb -->
+                <nav class="breadcrumb">
+                    <a href="../../Homepage/index.html">Trang chủ</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Tìm kiếm</span>
+                </nav>
+                <!-- Search Header -->
+                <div class="search-header">
+                    <div class="search-info">
+                        <h1 class="search-title">Kết quả tìm kiếm</h1>
+                        <p class="search-subtitle" id="searchQuery">Đang tìm kiếm...</p>
+                        <div class="search-stats">
+                            <span class="results-count" id="resultsCount">0 kết quả</span>
+                            <span class="search-time">Tìm thấy trong 0.05s</span>
+                        </div>
+                    </div>
+
+                    <!-- View Toggle -->
+                    <div class="view-toggle">
+                        <button class="view-btn active" data-view="grid">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button class="view-btn" data-view="list">
+                            <i class="fas fa-list"></i>
+                        </button>
+                        <button class="view-btn" data-view="map">
+                            <i class="fas fa-map"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-layout" id="searchLayout">
+                    <!-- Filter Sidebar -->
+                    <aside class="filter-sidebar">
+                        <div class="filter-section">
+                            <h3 class="filter-title">Bộ lọc</h3>
+
+                            <!-- Location Filter -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Vị trí</h4>
+                                <div class="checkbox-list">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="q1">
+                                        <span>Quận 1</span>
+                                        <span class="count">(210)</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="q7">
+                                        <span>Quận 7</span>
+                                        <span class="count">(168)</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="bt">
+                                        <span>Bình Thạnh</span>
+                                        <span class="count">(142)</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="gv">
+                                        <span>Gò Vấp</span>
+                                        <span class="count">(97)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Price Filter -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Giá thuê</h4>
+                                <div class="price-range">
+                                    <input type="range" class="price-slider" min="0" max="50" value="10" id="priceRange">
+                                    <div class="price-labels">
+                                        <span>0 triệu</span>
+                                        <span id="priceValue">10 triệu</span>
+                                        <span>50+ triệu</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Area Filter -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Diện tích</h4>
+                                <div class="checkbox-list">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="0-20">
+                                        <span>Dưới 20m²</span>
+                                        <span class="count">(125)</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="20-30">
+                                        <span>20-30m²</span>
+                                        <span class="count">(342)</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="30-50">
+                                        <span>30-50m²</span>
+                                        <span class="count">(189)</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="50+">
+                                        <span>Trên 50m²</span>
+                                        <span class="count">(67)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Amenities Filter -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Tiện ích</h4>
+                                <div class="checkbox-list">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="wifi">
+                                        <span>WiFi</span>
+                                        <span class="count">(456)</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="ac">
+                                        <span>Máy lạnh</span>
+                                        <span class="count">(234)</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="parking">
+                                        <span>Chỗ để xe</span>
+                                        <span class="count">(345)</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" value="elevator">
+                                        <span>Thang máy</span>
+                                        <span class="count">(123)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Clear Filters -->
+                            <button class="clear-filters-btn">
+                                <i class="fas fa-times"></i>
+                                Xóa bộ lọc
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- Results Content -->
+                    <main class="results-content" id="resultsContent">
+                        <!-- Sort Options -->
+                        <div class="sort-options">
+                            <div class="sort-left">
+                                <span class="sort-label">Sắp xếp theo:</span>
+                                <select class="sort-select" id="sortSelect">
+                                    <option value="relevance">Liên quan nhất</option>
+                                    <option value="price-low">Giá thấp đến cao</option>
+                                    <option value="price-high">Giá cao đến thấp</option>
+                                    <option value="newest">Mới nhất</option>
+                                    <option value="oldest">Cũ nhất</option>
+                                </select>
+                            </div>
+                            <div class="sort-right">
+                                <span class="results-per-page">Hiển thị:</span>
+                                <select class="per-page-select">
+                                    <option value="12">12/trang</option>
+                                    <option value="24">24/trang</option>
+                                    <option value="48">48/trang</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Properties Grid -->
+                        <div class="properties-grid" id="propertiesGrid">
+                            <!-- Property cards will be loaded here -->
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="pagination">
+                            <button class="pagination-btn prev" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                                Trước
+                            </button>
+                            <div class="pagination-numbers">
+                                <button class="pagination-number active">1</button>
+                                <button class="pagination-number">2</button>
+                                <button class="pagination-number">3</button>
+                                <span class="pagination-dots">...</span>
+                                <button class="pagination-number">10</button>
+                            </div>
+                            <button class="pagination-btn next">
+                                Sau
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </main>
+
+                    <!-- Map Panel -->
+                    <aside class="map-panel" id="mapPanel" aria-hidden="true">
+                        <div class="map-container">
+                            <div class="map-placeholder">
+                                <i class="fas fa-map"></i>
+                                <span>Bản đồ sẽ hiển thị ở đây</span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="../../logo.png" alt="Trover" class="logo-img">
+                        <span class="logo-text">Trover</span>
+                    </div>
+                    <p class="footer-desc">
+                        Nền tảng tìm trọ số 1 Việt Nam. Kết nối người tìm trọ và chủ nhà một cách nhanh chóng, hiệu quả.
+                    </p>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-title">Tìm trọ</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Phòng trọ</a></li>
+                        <li><a href="#">Căn hộ</a></li>
+                        <li><a href="#">Nhà nguyên căn</a></li>
+                        <li><a href="#">Căn hộ mini</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-title">Hỗ trợ</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Trung tâm trợ giúp</a></li>
+                        <li><a href="#">Liên hệ</a></li>
+                        <li><a href="#">Báo cáo sự cố</a></li>
+                        <li><a href="#">Góp ý</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-title">Công ty</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Về chúng tôi</a></li>
+                        <li><a href="#">Tuyển dụng</a></li>
+                        <li><a href="#">Điều khoản</a></li>
+                        <li><a href="#">Bảo mật</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-copyright">
+                    <p>&copy; 2025 Trover. Tất cả quyền được bảo lưu.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.0/axios.min.js"></script>
+    <script src="../../assets/js/search-results.js"></script>
+</body>
+</html>

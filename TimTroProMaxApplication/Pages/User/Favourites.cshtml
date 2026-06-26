@@ -1,0 +1,26 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.User.FavouritesModel
+@{
+    ViewData["Title"] = "Tin đã lưu";
+    ViewData["Description"] = "Các bất động sản bạn đánh dấu yêu thích";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user.css">
+}
+
+    <section class="user-page">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title">Tin đã lưu</h1>
+                <p class="section-subtitle">Các bất động sản bạn đánh dấu yêu thích</p>
+            </div>
+            <div class="properties-grid" id="favoritesGrid"></div>
+        </div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/favorites.js"></script>
+}
+

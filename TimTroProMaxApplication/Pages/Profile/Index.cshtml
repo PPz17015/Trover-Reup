@@ -1,0 +1,1425 @@
+﻿@page
+@using System.Security.Claims
+@model TimTroProMaxApplication.Pages.Profile.IndexModel
+@{
+    ViewData["Title"] = "Hồ sơ người dùng";
+    ViewData["Description"] = "Trang hồ sơ người dùng: thông tin cá nhân, tin đã đăng, tin đã lưu, lịch sử giao dịch";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css">
+    <style>
+        .text-muted {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Property Cards */
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .property-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .property-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .property-card.vip-post {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 1px #f59e0b;
+        }
+
+        .property-image {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .property-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .vip-badge {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-active { background: #10b981; color: white; }
+        .status-pending { background: #f59e0b; color: white; }
+        .status-expired { background: #6b7280; color: white; }
+        .status-rejected { background: #ef4444; color: white; }
+
+        .property-content {
+            padding: 1rem;
+        }
+
+        .property-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin: 0 0 0.5rem 0;
+            color: #111827;
+        }
+
+        .property-address {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin: 0 0 1rem 0;
+        }
+
+        .property-details {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .property-details span {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .occupants {
+            color: #6b7280;
+        }
+
+        .updated {
+            color: #9ca3af;
+        }
+
+        .price {
+            font-weight: 600;
+            color: #dc2626;
+        }
+
+        .property-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .property-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        /* Transaction Summary */
+        .transaction-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        /* Transaction List */
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .transaction-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .transaction-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: #6b7280;
+        }
+
+        .transaction-content {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-description {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .transaction-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .transaction-amount {
+            text-align: right;
+            margin-right: 1rem;
+        }
+
+        .amount {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .amount.positive { color: #10b981; }
+        .amount.negative { color: #ef4444; }
+        .amount.neutral { color: #6b7280; }
+
+        .status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .status-completed { background: #d1fae5; color: #065f46; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-failed { background: #fee2e2; color: #991b1b; }
+        .status-cancelled { background: #f3f4f6; color: #374151; }
+
+        .transaction-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Card Actions */
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: auto;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 150px;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        /* Notification List */
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .notification-item.unread {
+            background: #f8fafc;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .notification-item.priority-high {
+            border-left: 4px solid #ef4444;
+        }
+
+        .notification-item.priority-medium {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .notification-icon.info {
+            background: #dbeafe;
+            color: #3b82f6;
+        }
+
+        .notification-icon.success {
+            background: #d1fae5;
+            color: #10b981;
+        }
+
+        .notification-icon.warning {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+
+        .notification-icon.error {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .notification-icon.system {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .notification-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            align-items: center;
+        }
+
+        .unread-badge {
+            background: #3b82f6;
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.625rem;
+            font-weight: 600;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .empty-state i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #9ca3af;
+        }
+
+        #savedGrid .empty-state {
+            grid-column: 1 / -1;
+            justify-self: center;
+            margin: 0 auto; 
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .properties-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .transaction-amount {
+                text-align: left;
+                margin: 1rem 0 0 0;
+            }
+
+            .transaction-actions {
+                margin-top: 1rem;
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+}
+
+<section class="profile-page">
+    <div class="container" style="margin-top:5rem;">
+        <div class="profile-layout">
+            <!-- Sidebar -->
+            <aside class="profile-sidebar">
+                <div class="profile-card">
+                    <div class="avatar avatar-xl">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="profile-name">@User.Identity?.Name</div>
+                    <div class="profile-meta"><i class="fas fa-phone"></i> @(Model.Phone ?? User.FindFirst("Phone")?.Value ?? "Chưa cập nhật")</div>
+                    <div class="profile-meta"><i class="fas fa-envelope"></i> @User.FindFirst(ClaimTypes.Email)?.Value</div>
+                    <div class="profile-meta"><i class="fas fa-user-tag"></i> @(User.FindFirst(ClaimTypes.Role)?.Value ?? "Thành viên")</div>
+                </div>
+                <nav class="tabs vertical">
+                    <ul class="tab-list">
+                        <li class="tab-item"><a class="tab-link active" data-tab="info" href="#">Thông tin cá nhân</a></li>
+                        <li class="tab-item"><a class="tab-link" data-tab="posted" href="#">Tin đã đăng</a></li>
+                        <li class="tab-item"><a class="tab-link" data-tab="saved" href="#">Tin đã lưu</a></li>
+                        
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Content -->
+            <main class="profile-content">
+                <div class="tab-content active" id="tab-info">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Thông tin cá nhân</div>
+                            <div class="card-subtitle">Quản lý thông tin hiển thị công khai</div>
+                        </div>
+                        <div class="card-body">
+                            <form class="profile-form" id="profileEditForm">
+                                @Html.AntiForgeryToken()
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Họ tên</label>
+                                        <input type="text" name="FullName" value="@Model.FullName" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Số điện thoại</label>
+                                        <input type="tel" name="Phone" value="@(Model.Phone ?? User.FindFirst("Phone")?.Value ?? "")">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Email</label>
+                                        <input type="email" value="@User.FindFirst(ClaimTypes.Email)?.Value" disabled>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Vai trò</label>
+                                        <input type="text" value="@(User.FindFirst(ClaimTypes.Role)?.Value ?? "User")" disabled>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <button type="button" class="btn btn-primary" onclick="saveProfile()">Lưu thay đổi</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-posted">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Tin đã đăng</div>
+                            <div class="card-subtitle">Quản lý các tin đăng của bạn</div>
+                            <div class="card-actions">
+                                
+                                <button class="btn btn-primary" onclick="createNewPost()">
+                                    <i class="fas fa-plus"></i> Đăng tin mới
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="properties-grid" id="postedGrid">
+                                @if (Model.PostedPosts.Any())
+                                {
+                                    @foreach (var post in Model.PostedPosts)
+                                    {
+                                        <div class="property-card @(post.IsVip ? "vip-post" : "")">
+                                            <div class="property-image">
+                                                <a asp-page="/Detail/Detail" asp-route-id="@post.Id">
+                                                    <img src="@(string.IsNullOrWhiteSpace(post.CoverImage) ? "/images/no-image.jpg" : post.CoverImage)" alt="@post.Title">
+                                                </a>
+                                                @if (post.IsVip)
+                                                {
+                                                    <div class="vip-badge">VIP</div>
+                                                }
+                                                <div class="status-badge status-@post.Status">@GetStatusText(post.Status)</div>
+                                            </div>
+                                            <div class="property-content">
+                                                <h3 class="property-title">@post.Title</h3>
+                                                <p class="property-address">@(string.IsNullOrWhiteSpace(post.Address) ? "(Chưa cập nhật)" : post.Address)</p>
+                                                <div class="property-details">
+                                                    <span class="price">@FormatPrice(post.Price)</span>
+                                                    <span class="area">@post.Area m²</span>
+                                                    @if (post.MaxOccupants > 0)
+                                                    {
+                                                        <span class="occupants">Tối đa @post.MaxOccupants người</span>
+                                                    }
+                                                </div>
+                                                <div class="property-meta">
+                                                    <span class="date">Đăng: @post.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                                    @if (post.UpdatedAt.HasValue && post.UpdatedAt != post.CreatedAt)
+                                                    {
+                                                        <span class="updated">Cập nhật: @post.UpdatedAt.Value.ToString("dd/MM/yyyy")</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                                @* Remove inline action row per request *@
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="empty-state">
+                                        <i class="fas fa-newspaper"></i>
+                                        <p>Chưa có tin đăng nào</p>
+                                        <p style="font-size: 0.875rem; color: #6b7280; margin-top: 0.5rem;">
+                                            User ID: @(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "N/A")
+                                        </p>
+                                        <p style="font-size: 0.875rem; color: #6b7280;">
+                                            Hãy đăng tin đầu tiên của bạn!
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- save ve1 -->
+                <div class="tab-content" id="tab-saved">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Tin đã lưu</div>
+                            <div class="card-subtitle">Các tin bạn đã đánh dấu yêu thích</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="properties-grid" id="savedGrid">
+                                @if (Model.SavedPosts.Any())
+                                {
+                                    foreach (var p in Model.SavedPosts)
+                                    {
+                                        var cover = string.IsNullOrWhiteSpace(p.CoverImage)
+                                        ? "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=500&h=350&fit=crop"
+                                        : p.CoverImage;
+
+                                        <div class="property-card">
+                                            <div class="property-image">
+                                                <a asp-page="/Detail/Detail" asp-route-id="@p.ListingId">
+                                                    <img src="@cover" alt="@p.Title" />
+                                                </a>
+                                                @if (!string.IsNullOrEmpty(p.ListingTypeName))
+                                                {
+                                                    <div class="vip-badge" style="background:#2563eb;">@p.ListingTypeName</div>
+                                                }
+                                            </div>
+                                            <div class="property-content">
+                                                <h3 class="property-title">
+                                                    <a asp-page="/Detail/Detail" asp-route-id="@p.ListingId">@p.Title</a>
+                                                </h3>
+                                                <p class="property-address">@(!string.IsNullOrWhiteSpace(p.Address) ? p.Address : "(Chưa cập nhật)")</p>
+                                                <div class="property-details" style="flex-wrap:wrap;">
+                                                    <span class="price">@((p.Price / 1_000_000m).ToString("0.##")) triệu/tháng</span>
+                                                    <span class="area">@p.Area m²</span>
+                                                    @if (p.InternetIncluded)
+                                                    {
+                                                        <span>Internet</span>
+                                                    }
+                                                    @if (p.Furnished)
+                                                    {
+                                                        <span>Nội thất</span>
+                                                    }
+                                                    @if (p.PetAllowed)
+                                                    {
+                                                        <span>Thú cưng</span>
+                                                    }
+                                                </div>
+                                                <div class="property-meta">
+                                                    <span>Đăng: @p.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="empty-state">
+                                        <i class="fas fa-heart-broken"></i>
+                                        <p>Bạn chưa lưu tin nào</p>
+                                        <p style="font-size:0.85rem; color:#6b7280;">Hãy quay lại trang chủ và bấm biểu tượng trái tim để lưu tin.</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-notifications">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Thông báo</div>
+                            <div class="card-subtitle">Cập nhật và thông báo hệ thống</div>
+                            <div class="card-actions">
+                                <button class="btn btn-outline" onclick="markAllAsRead()">
+                                    <i class="fas fa-check-double"></i> Đọc tất cả
+                                </button>
+                                <button class="btn btn-outline" onclick="refreshNotifications()">
+                                    <i class="fas fa-sync-alt"></i> Làm mới
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="filter-bar">
+                                <div class="filter-group">
+                                    <label>Loại thông báo:</label>
+                                    <select id="notificationTypeFilter" onchange="filterNotifications()">
+                                        <option value="">Tất cả</option>
+                                        <option value="info">Thông tin</option>
+                                        <option value="success">Thành công</option>
+                                        <option value="warning">Cảnh báo</option>
+                                        <option value="error">Lỗi</option>
+                                        <option value="system">Hệ thống</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group">
+                                    <label>Trạng thái:</label>
+                                    <select id="notificationStatusFilter" onchange="filterNotifications()">
+                                        <option value="">Tất cả</option>
+                                        <option value="unread">Chưa đọc</option>
+                                        <option value="read">Đã đọc</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group">
+                                    <input type="text" id="notificationSearchFilter" placeholder="Tìm kiếm thông báo..." onkeyup="filterNotifications()">
+                                </div>
+                            </div>
+                            <div class="notification-list" id="notificationList">
+                                @if (Model.Notifications.Any())
+                                {
+                                    @foreach (var notification in Model.Notifications.OrderByDescending(n => n.CreatedAt))
+                                    {
+                                        <div class="notification-item @(notification.IsRead ? "" : "unread") @($"priority-{notification.Priority}")" onclick="markAsRead(@notification.Id)">
+                                            <div class="notification-icon @notification.Type">
+                                                <i class="fas @GetNotificationIcon(notification.Type)"></i>
+                                            </div>
+                                            <div class="notification-content">
+                                                <div class="notification-title">@notification.Title</div>
+                                                <div class="notification-message">@notification.Message</div>
+                                                <div class="notification-meta">
+                                                    <span class="date">@notification.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                                    @if (!notification.IsRead)
+                                                    {
+                                                        <span class="unread-badge">Mới</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="notification-actions">
+                                                @if (!string.IsNullOrEmpty(notification.ActionUrl))
+                                                {
+                                                    <button class="btn btn-sm btn-primary" onclick="openNotificationAction('@notification.ActionUrl')">
+                                                        <i class="fas fa-external-link-alt"></i>
+                                                    </button>
+                                                }
+                                                <button class="btn btn-sm btn-outline" onclick="deleteNotification(@notification.Id)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="empty-state">
+                                        <i class="fas fa-bell-slash"></i>
+                                        <p>Chưa có thông báo nào</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-history">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Lịch sử giao dịch</div>
+                            <div class="card-subtitle">Thanh toán & gia hạn gói</div>
+                            <div class="card-actions">
+                                <button class="btn btn-outline" onclick="refreshTransactionHistory()">
+                                    <i class="fas fa-sync-alt"></i> Làm mới
+                                </button>
+                                <button class="btn btn-primary" onclick="downloadAllInvoices()">
+                                    <i class="fas fa-download"></i> Tải tất cả hóa đơn
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="filter-bar">
+                                <div class="filter-group">
+                                    <label>Loại giao dịch:</label>
+                                    <select id="transactionTypeFilter" onchange="filterTransactions()">
+                                        <option value="">Tất cả</option>
+                                        <option value="vip_purchase">Mua gói VIP</option>
+                                        <option value="vip_renewal">Gia hạn VIP</option>
+                                        <option value="post_boost">Đẩy tin</option>
+                                        <option value="refund">Hoàn tiền</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group">
+                                    <label>Trạng thái:</label>
+                                    <select id="transactionStatusFilter" onchange="filterTransactions()">
+                                        <option value="">Tất cả</option>
+                                        <option value="completed">Thành công</option>
+                                        <option value="pending">Chờ xử lý</option>
+                                        <option value="failed">Thất bại</option>
+                                        <option value="cancelled">Đã hủy</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group">
+                                    <label>Từ ngày:</label>
+                                    <input type="date" id="dateFromFilter" onchange="filterTransactions()">
+                                </div>
+                                <div class="filter-group">
+                                    <label>Đến ngày:</label>
+                                    <input type="date" id="dateToFilter" onchange="filterTransactions()">
+                                </div>
+                            </div>
+                            <div class="transaction-summary">
+                                <div class="summary-item">
+                                    <div class="summary-label">Tổng giao dịch</div>
+                                    <div class="summary-value">@Model.TransactionHistory.Count</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Tổng chi tiêu</div>
+                                    <div class="summary-value">@FormatPrice(Model.TransactionHistory.Where(t => t.Status == "completed").Sum(t => t.Amount))</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Gói VIP hiện tại</div>
+                                    <div class="summary-value">@(Model.TransactionHistory.Where(t => t.Type == "vip_purchase" && t.Status == "completed").OrderByDescending(t => t.CreatedAt).FirstOrDefault()?.PackageName ?? "Chưa có")</div>
+                                </div>
+                            </div>
+                            <div class="transaction-list" id="historyList">
+                                @if (Model.TransactionHistory.Any())
+                                {
+                                    @foreach (var transaction in Model.TransactionHistory.OrderByDescending(t => t.CreatedAt))
+                                    {
+                                        <div class="transaction-item">
+                                            <div class="transaction-icon">
+                                                <i class="fas @GetTransactionIcon(transaction.Type)"></i>
+                                            </div>
+                                            <div class="transaction-content">
+                                                <div class="transaction-title">@GetTransactionTitle(transaction.Type)</div>
+                                                <div class="transaction-description">@transaction.Description</div>
+                                                <div class="transaction-meta">
+                                                    <span class="date">@transaction.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                                    <span class="transaction-id">ID: @transaction.Id</span>
+                                                </div>
+                                            </div>
+                                            <div class="transaction-amount">
+                                                <div class="amount @(transaction.Status == "completed" ? "positive" : transaction.Status == "failed" ? "negative" : "neutral")">
+                                                    @(transaction.Status == "completed" ? "+" : "")@FormatPrice(transaction.Amount)
+                                                </div>
+                                                <div class="status status-@transaction.Status">@GetStatusText(transaction.Status)</div>
+                                            </div>
+                                            <div class="transaction-actions">
+                                                <button class="btn btn-sm btn-outline" onclick="viewTransaction(@transaction.Id)">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                @if (transaction.Status == "completed")
+                                                {
+                                                    <button class="btn btn-sm btn-primary" onclick="downloadInvoice(@transaction.Id)">
+                                                        <i class="fas fa-download"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="empty-state">
+                                        <i class="fas fa-receipt"></i>
+                                        <p>Chưa có giao dịch nào</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</section>
+
+<!-- Modal removed: inline edit on the right panel -->
+
+@{
+    string GetStatusText(string status)
+    {
+        return status switch
+        {
+            "active" => "Đang hiển thị",
+            "pending" => "Chờ duyệt",
+            "expired" => "Hết hạn",
+            "rejected" => "Từ chối",
+            "completed" => "Thành công",
+            "failed" => "Thất bại",
+            "cancelled" => "Đã hủy",
+            _ => status
+        };
+    }
+
+    string GetTransactionIcon(string type)
+    {
+        return type switch
+        {
+            "vip_purchase" => "fa-crown",
+            "vip_renewal" => "fa-sync",
+            "post_boost" => "fa-rocket",
+            "refund" => "fa-undo",
+            _ => "fa-receipt"
+        };
+    }
+
+    string GetTransactionTitle(string type)
+    {
+        return type switch
+        {
+            "vip_purchase" => "Mua gói VIP",
+            "vip_renewal" => "Gia hạn VIP",
+            "post_boost" => "Đẩy tin",
+            "refund" => "Hoàn tiền",
+            _ => "Giao dịch"
+        };
+    }
+
+    string GetNotificationIcon(string type)
+    {
+        return type switch
+        {
+            "info" => "fa-info-circle",
+            "success" => "fa-check-circle",
+            "warning" => "fa-exclamation-triangle",
+            "error" => "fa-times-circle",
+            "system" => "fa-cog",
+            _ => "fa-bell"
+        };
+    }
+
+    string FormatPrice(decimal price)
+    {
+        return price.ToString("C0", new System.Globalization.CultureInfo("vi-VN"));
+    }
+}
+
+@section Scripts {
+    <script>
+        // Prevent any JavaScript from overriding our real data
+        console.log('Profile page loaded - preventing data override');
+        
+        // Override any attempts to modify postedGrid
+        const originalInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+        Object.defineProperty(Element.prototype, 'innerHTML', {
+            set: function(value) {
+                if (this.id === 'postedGrid' && value.includes('Phòng trọ đẹp')) {
+                    console.warn('BLOCKED: Attempt to override postedGrid with sample data');
+                    return; // Block the override
+                }
+                originalInnerHTML.set.call(this, value);
+            },
+            get: originalInnerHTML.get
+        });
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Profile DOMContentLoaded - initializing tabs');
+            initializeTabs();
+            
+            // If coming from "Quản lý tin đăng" menu, switch to posted tab
+            const urlParams = new URLSearchParams(window.location.search);
+            const tabParam = urlParams.get('tab');
+            if (tabParam === 'posted' || window.location.hash === '#posted') {
+                console.log('Switching to posted tab from URL parameter');
+                switchTab('posted');
+            }
+        });
+
+        // Tab management
+        function initializeTabs() {
+            const tabLinks = document.querySelectorAll('.tab-link');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabId = this.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+        }
+
+        function switchTab(tabId) {
+            // Update active tab
+            document.querySelectorAll('.tab-link').forEach(link => link.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+        }
+
+        async function saveProfile() {
+            const form = document.getElementById('profileEditForm');
+            const formData = new FormData(form);
+            
+            // Validation
+            const fullName = formData.get('FullName')?.toString().trim();
+            const phone = formData.get('Phone')?.toString().trim();
+            
+            if (!fullName) {
+                alert('Vui lòng nhập họ tên');
+                return;
+            }
+            
+            if (phone && !/^[0-9]{10,11}$/.test(phone)) {
+                alert('Số điện thoại phải có 10-11 chữ số');
+                return;
+            }
+            
+            const data = {
+                FullName: fullName,
+                Phone: phone || null
+            };
+            
+            console.log('Sending data:', data);
+            console.log('Form data string:', `FullName=${encodeURIComponent(data.FullName)}&Phone=${encodeURIComponent(data.Phone || '')}`);
+            
+            // Show loading state
+            const saveBtn = document.querySelector('button[onclick="saveProfile()"]');
+            const originalText = saveBtn.textContent;
+            saveBtn.textContent = 'Đang lưu...';
+            saveBtn.disabled = true;
+            
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                if (!token) {
+                    throw new Error('Antiforgery token not found');
+                }
+                
+                const response = await fetch('/Profile?handler=UpdateProfile', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': token
+                    },
+                    body: `FullName=${encodeURIComponent(data.FullName)}&Phone=${encodeURIComponent(data.Phone || '')}&__RequestVerificationToken=${token}`
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const responseText = await response.text();
+                console.log('Response text:', responseText);
+                
+                if (!responseText) {
+                    throw new Error('Response is empty');
+                }
+                
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (jsonError) {
+                    console.error('JSON parse error:', jsonError);
+                    throw new Error(`Invalid JSON response: ${responseText.substring(0, 100)}...`);
+                }
+                
+                console.log('Parsed result:', result);
+                
+                if (result.success) {
+                    alert('Cập nhật thông tin thành công!');
+                    // Update UI without reload
+                    updateProfileDisplay();
+                } else {
+                    let errorMessage = 'Lỗi: ' + result.message;
+                    if (result.errors && result.errors.length > 0) {
+                        errorMessage += '\n\nChi tiết lỗi:\n' + result.errors.join('\n');
+                    }
+                    alert(errorMessage);
+                }
+            } catch (error) {
+                console.error('Profile update error:', error);
+                alert('Lỗi hệ thống: ' + error.message);
+            } finally {
+                // Reset button state
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('btn-secondary');
+                saveBtn.classList.add('btn-primary');
+            }
+        }
+
+        // Test functions removed
+        /*
+        async function testProfileUpdate() {
+            try {
+                const testData = {
+                    FullName: "Test User " + new Date().getTime(),
+                    Phone: "0386708860" // Số điện thoại Việt Nam hợp lệ
+                };
+                
+                console.log('Testing profile update with:', testData);
+                console.log('URL: /api/test/update');
+                
+                const response = await fetch('/api/test/update', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                console.log('Test response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const responseText = await response.text();
+                console.log('Test response text:', responseText);
+                
+                if (!responseText) {
+                    throw new Error('Response is empty');
+                }
+                
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (jsonError) {
+                    console.error('Test JSON parse error:', jsonError);
+                    throw new Error(`Invalid JSON response: ${responseText.substring(0, 100)}...`);
+                }
+                
+                console.log('Test result:', result);
+                let message = `Test Result: ${result.success ? 'SUCCESS' : 'FAILED'}\nMessage: ${result.message}`;
+                if (result.errors && result.errors.length > 0) {
+                    message += '\n\nChi tiết lỗi:\n' + result.errors.join('\n');
+                }
+                alert(message);
+            } catch (error) {
+                console.error('Profile update test failed:', error);
+                alert('Test failed: ' + error.message);
+            }
+        }
+
+        async function testAuth() {
+            try {
+                console.log('Testing authentication...');
+                
+                const response = await fetch('/Profile?handler=TestAuth');
+                const result = await response.json();
+                
+                console.log('Auth test result:', result);
+                alert(`Auth Test Result:\n\nAuthenticated: ${result.isAuthenticated}\nMessage: ${result.message}\n\nClaims:\n${result.claims?.join('\n') || 'None'}`);
+            } catch (error) {
+                console.error('Auth test failed:', error);
+                alert('Auth test failed: ' + error.message);
+            }
+        }
+
+        async function testValidation() {
+            try {
+                const fullName = document.querySelector('input[name="FullName"]').value;
+                const phone = document.querySelector('input[name="Phone"]').value;
+                
+                const testData = {
+                    FullName: fullName,
+                    Phone: phone
+                };
+                
+                console.log('Testing validation with:', testData);
+                console.log('URL: /Profile?handler=TestValidation');
+                
+                const response = await fetch('/api/test/validation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                console.log('Validation test response status:', response.status);
+                console.log('Validation test response headers:', response.headers);
+                
+                const responseText = await response.text();
+                console.log('Validation test response text:', responseText);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${responseText}`);
+                }
+                
+                if (!responseText.trim()) {
+                    throw new Error('Empty response from server');
+                }
+                
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (jsonError) {
+                    console.error('Validation test JSON parse error:', jsonError);
+                    throw new Error(`Invalid JSON response: ${responseText.substring(0, 100)}...`);
+                }
+                console.log('Validation test result:', result);
+                
+                let message = `Validation Test Result:\n\nValid: ${result.isValid}\nMessage: ${result.message}`;
+                
+                if (result.errors && result.errors.length > 0) {
+                    message += `\n\nErrors:\n${result.errors.join('\n')}`;
+                }
+                
+                if (result.fieldErrors && Object.keys(result.fieldErrors).length > 0) {
+                    message += `\n\nField Errors:`;
+                    for (const [field, errors] of Object.entries(result.fieldErrors)) {
+                        message += `\n${field}: ${errors.join(', ')}`;
+                    }
+                }
+                
+                alert(message);
+            } catch (error) {
+                console.error('Validation test failed:', error);
+                alert('Validation test failed: ' + error.message);
+            }
+        }
+
+        async function testApiConnection() {
+            try {
+                console.log('Testing API connection...');
+                
+                const response = await fetch('/Profile?handler=TestApiConnection');
+                const result = await response.json();
+                
+                console.log('API connection test result:', result);
+                alert(`API Connection Test:\n\n${result.message}\n\nSuccess: ${result.success}`);
+            } catch (error) {
+                console.error('API connection test failed:', error);
+                alert('API connection test failed: ' + error.message);
+            }
+        }
+
+        async function testSimple() {
+            try {
+                const testData = {
+                    FullName: "Test User",
+                    Phone: "0123456789"
+                };
+                
+                console.log('Testing simple POST with:', testData);
+                console.log('URL: /Profile?handler=TestSimple');
+                
+                const response = await fetch('/api/test/simple', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                console.log('Simple test response status:', response.status);
+                console.log('Simple test response headers:', [...response.headers.entries()]);
+                
+                const responseText = await response.text();
+                console.log('Simple test response text:', responseText);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${responseText}`);
+                }
+                
+                const result = JSON.parse(responseText);
+                console.log('Simple test result:', result);
+                alert(`Simple Test Result:\n\n${result.message}\n\nSuccess: ${result.success}`);
+            } catch (error) {
+                console.error('Simple test failed:', error);
+                alert('Simple test failed: ' + error.message);
+            }
+        }
+
+        // Action functions
+        function editPost(postId) {
+            window.location.href = `/Post/Edit/${postId}`;
+        }
+
+        function viewPost(postId) {
+            window.open(`/Post/Details/${postId}`, '_blank');
+        }
+
+        async function deletePost(postId) {
+            if (confirm('Bạn có chắc chắn muốn xóa tin đăng này?')) {
+                try {
+                    const response = await fetch(`/Profile/DeletePost/${postId}`, {
+                        method: 'POST'
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        alert('Xóa tin đăng thành công!');
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                alert('Lỗi hệ thống: ' + error.message);
+            }
+        }
+        }
+
+        function viewTransaction(transactionId) {
+            // Implement view transaction details
+            console.log('View transaction:', transactionId);
+        }
+
+        function downloadInvoice(transactionId) {
+            // Implement download invoice
+            window.open(`/Profile/DownloadInvoice/${transactionId}`, '_blank');
+        }
+
+        // Notification functions
+        function markAsRead(notificationId) {
+            // TODO: Implement mark as read
+            console.log('Mark as read:', notificationId);
+        }
+
+        function markAllAsRead() {
+            // TODO: Implement mark all as read
+            console.log('Mark all as read');
+        }
+
+        function refreshNotifications() {
+            // TODO: Implement refresh notifications
+            console.log('Refresh notifications');
+        }
+
+        function filterNotifications() {
+            // TODO: Implement filter notifications
+            console.log('Filter notifications');
+        }
+
+        function openNotificationAction(actionUrl) {
+            if (actionUrl) {
+                window.open(actionUrl, '_blank');
+            }
+        }
+
+        function deleteNotification(notificationId) {
+            if (confirm('Bạn có chắc chắn muốn xóa thông báo này?')) {
+                // TODO: Implement delete notification
+                console.log('Delete notification:', notificationId);
+            }
+        }
+
+        // Posted posts functions
+        function refreshPostedPosts() {
+            // TODO: Implement refresh posted posts
+            console.log('Refresh posted posts');
+            location.reload();
+        }
+
+        /*
+        async function testDatabase() {
+            try {
+                const response = await fetch('/Profile?handler=TestDatabase');
+                const data = await response.json();
+                console.log('Database test result:', data);
+                
+                let message = `Database Test Results:\n`;
+                message += `✅ Success: ${data.success}\n`;
+                message += `📊 Total Listings: ${data.totalListings}\n`;
+                message += `👤 Current User ID: ${data.currentUserId}\n`;
+                message += `📝 User Listings: ${data.userListings}\n`;
+                message += `\nSample Listings:\n`;
+                
+                if (data.sampleListings && data.sampleListings.length > 0) {
+                    data.sampleListings.forEach((listing, index) => {
+                        message += `${index + 1}. ID: ${listing.listingId}, Owner: ${listing.ownerId}, Title: ${listing.title}\n`;
+                    });
+                } else {
+                    message += `No listings found in database`;
+                }
+                
+                alert(message);
+            } catch (error) {
+                console.error('Database test failed:', error);
+                alert('Database test failed: ' + error.message);
+            }
+        }
+        */
+
+        function createNewPost() {
+            window.location.href = '/Post';
+        }
+
+        // Filter functions removed as requested
+
+        // Transaction history functions
+        function refreshTransactionHistory() {
+            // TODO: Implement refresh transaction history
+            console.log('Refresh transaction history');
+        }
+
+        function downloadAllInvoices() {
+            // TODO: Implement download all invoices
+            console.log('Download all invoices');
+        }
+
+        // Filter functions removed as requested
+
+        // Update profile display after successful save
+        function updateProfileDisplay() {
+            // Get current form values
+            const fullName = document.querySelector('input[name="FullName"]').value;
+            const phone = document.querySelector('input[name="Phone"]').value;
+            
+            // Update profile sidebar display
+            const profileName = document.querySelector('.profile-name');
+            if (profileName) {
+                profileName.textContent = fullName;
+            }
+            
+            // Update phone display in sidebar
+            const phoneMeta = document.querySelector('.profile-meta:nth-child(3)');
+            if (phoneMeta) {
+                phoneMeta.innerHTML = `<i class="fas fa-phone"></i> ${phone || 'Chưa cập nhật'}`;
+            }
+            
+            console.log('Profile display updated:', { fullName, phone });
+        }
+
+            // Initialize page
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('Profile DOMContentLoaded - initializing tabs');
+            initializeTabs();
+
+            // Read tab from query ?tab=... or hash #...
+            const params = new URLSearchParams(window.location.search);
+            const fromQuery = params.get('tab');
+            const fromHash = window.location.hash ? window.location.hash.substring(1) : null;
+            const tab = fromQuery || fromHash || 'info';
+
+            const validTabs = ['info', 'posted', 'saved', 'notifications', 'history'];
+            if (validTabs.includes(tab)) {
+                console.log(`Switching to tab from URL: ${tab}`);
+                switchTab(tab);
+            } else {
+                switchTab('info');
+            }
+        });
+    </script>
+}
+
+

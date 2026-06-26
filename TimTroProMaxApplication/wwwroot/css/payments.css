@@ -1,0 +1,9 @@
+.payments-page { padding: 2rem 0 3rem; background: var(--bg-secondary); }
+.payments-page .grid { display:grid; grid-template-columns: 1fr 1fr; gap:1.25rem; }
+.payment-form .pay-method { display:block; padding:.5rem 0; color: var(--text-secondary); }
+.payment-form .form-row { display:grid; grid-template-columns: 1fr 1fr; gap:1rem; }
+.payment-form .form-group { display:flex; flex-direction:column; gap:.5rem; margin-top:.5rem; }
+.payment-form input { padding:.75rem; border:1px solid var(--border-color); border-radius: var(--border-radius); }
+.pay-actions { display:flex; gap:.5rem; justify-content:flex-end; margin-top:1rem; }
+@media(max-width: 992px){ .payments-page .grid{ grid-template-columns:1fr; } .payment-form .form-row{ grid-template-columns:1fr; } }
+

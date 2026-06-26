@@ -1,0 +1,169 @@
+@page
+@model TimTroProMaxApplication.Pages.Auth.LoginModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "~/Pages/Shared/_AuthLayout.cshtml";
+}
+
+<!-- Background Pattern -->
+<div class="auth-bg">
+    <div class="auth-bg-pattern"></div>
+    <div class="auth-bg-overlay"></div>
+</div>
+
+<!-- Main Container -->
+<div class="auth-container">
+    <!-- Left Side - Branding -->
+    <div class="auth-left">
+        <div class="auth-brand">
+            <div class="auth-logo">
+                <i class="fas fa-home"></i>
+                <span>TimTro ProMax</span>
+            </div>
+            <h1 class="auth-title">Chào mừng trở lại!</h1>
+            <p class="auth-subtitle">Đăng nhập để tiếp tục tìm kiếm phòng trọ phù hợp</p>
+
+            <!-- Features List -->
+            <div class="auth-features">
+                <div class="feature-item">
+                    <i class="fas fa-search"></i>
+                    <span>Tìm kiếm thông minh</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Bảo mật cao</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>Ứng dụng di động</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side - Login Form -->
+    <div class="auth-right">
+        <div class="auth-form-container">
+            <!-- Header -->
+            <div class="auth-form-header">
+                <h2>Đăng nhập</h2>
+                <p>Nhập thông tin để truy cập tài khoản</p>
+            </div>
+
+            <!-- Social Login -->
+            <div class="social-login">
+                <button class="social-btn google-btn" type="button">
+                    <i class="fab fa-google"></i>
+                    <span>Tiếp tục với Google</span>
+                </button>
+                <button class="social-btn facebook-btn" type="button">
+                    <i class="fab fa-facebook-f"></i>
+                    <span>Tiếp tục với Facebook</span>
+                </button>
+            </div>
+
+            <!-- Divider -->
+            <div class="divider">
+                <span>hoặc</span>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <!-- Login Form -->
+            <form method="post" class="auth-form" novalidate>
+                <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+                <!-- Phone/Email Field -->
+                <div class="form-group">
+                    <label asp-for="Input.EmailOrPhone" class="form-label">Số điện thoại hoặc Email</label>
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <input asp-for="Input.EmailOrPhone"
+                               class="form-input"
+                               placeholder="Nhập số điện thoại hoặc email"
+                               autocomplete="username" />
+                    </div>
+                    <span asp-validation-for="Input.EmailOrPhone" class="form-error"></span>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label asp-for="Input.Password" class="form-label">Mật khẩu</label>
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input asp-for="Input.Password"
+                               type="password"
+                               class="form-input"
+                               placeholder="Nhập mật khẩu"
+                               autocomplete="current-password" />
+                        <button type="button" class="input-toggle" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Input.Password" class="form-error"></span>
+                </div>
+
+                <!-- Remember & Forgot -->
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input asp-for="Input.RememberMe" type="checkbox" />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">Ghi nhớ đăng nhập (30 ngày)</span>
+                    </label>
+                    <a asp-page="./ForgotPassword" class="forgot-link">Quên mật khẩu?</a>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+                    <span class="btn-text">Đăng nhập</span>
+                    <div class="btn-loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                </button>
+
+                <!-- Register Link -->
+                <div class="auth-switch">
+                    <p>Chưa có tài khoản? <a asp-page="./Register" class="switch-link">Đăng ký ngay</a></p>
+                </div>
+            </form>
+
+            <!-- Terms -->
+            <div class="auth-terms">
+                <p>Bằng việc đăng nhập, bạn đồng ý với <a href="#" class="terms-link">Điều khoản sử dụng</a> và <a href="#" class="terms-link">Chính sách bảo mật</a> của chúng tôi.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="toastContainer" class="toast-container"></div>
+
+@section Scripts {
+    <script src="~/js/auth.js"></script>
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.querySelector('input[name="Input.Password"]');
+            const icon = this.querySelector('i');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    </script>
+}

@@ -1,0 +1,114 @@
+@page
+@model TimTroProMaxApplication.Pages.Payment.ReturnModel
+@{
+    ViewData["Title"] = "Kết quả thanh toán";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3 class="mb-0">
+                        @if (Model.IsSuccess)
+                        {
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span class="text-success">Thanh toán thành công!</span>
+                        }
+                        else
+                        {
+                            <i class="fas fa-times-circle text-danger"></i>
+                            <span class="text-danger">Thanh toán thất bại!</span>
+                        }
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @if (Model.IsSuccess)
+                    {
+                        <div class="alert alert-success">
+                            <h5><i class="fas fa-check"></i> Giao dịch đã được xử lý thành công!</h5>
+                            <p class="mb-0">Cảm ơn bạn đã sử dụng dịch vụ của chúng tôi.</p>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Thông tin giao dịch:</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>Mã giao dịch:</strong> @Model.TransactionId</li>
+                                    <li><strong>Mã đơn hàng:</strong> @Model.OrderId</li>
+                                    <li><strong>Số tiền:</strong> @Model.Amount.ToString("N0") VND</li>
+                                    <li><strong>Gói dịch vụ:</strong> @Model.PackageName</li>
+                                    <li><strong>Thời gian:</strong> @Model.PaymentDate</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Trạng thái:</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>Mã phản hồi:</strong> <span class="badge bg-success">@Model.ResponseCode</span></li>
+                                    <li><strong>Trạng thái:</strong> <span class="badge bg-success">Thành công</span></li>
+                                    <li><strong>Ngân hàng:</strong> @Model.BankCode</li>
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger">
+                            <h5><i class="fas fa-exclamation-triangle"></i> Giao dịch không thành công!</h5>
+                            <p class="mb-0">@Model.ErrorMessage</p>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Thông tin giao dịch:</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>Mã đơn hàng:</strong> @Model.OrderId</li>
+                                    <li><strong>Số tiền:</strong> @Model.Amount.ToString("N0") VND</li>
+                                    <li><strong>Thời gian:</strong> @Model.PaymentDate</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Lỗi:</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>Mã phản hồi:</strong> <span class="badge bg-danger">@Model.ResponseCode</span></li>
+                                    <li><strong>Trạng thái:</strong> <span class="badge bg-danger">Thất bại</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                    
+                    <div class="text-center mt-4">
+                        <a href="/" class="btn btn-primary me-2">
+                            <i class="fas fa-home"></i> Về trang chủ
+                        </a>
+                        <a href="/Post" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Đăng tin ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+    }
+    
+    .fas {
+        font-size: 1.2em;
+    }
+    
+    .badge {
+        font-size: 0.9em;
+    }
+</style>

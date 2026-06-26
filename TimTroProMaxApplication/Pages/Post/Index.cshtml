@@ -1,0 +1,360 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.Post.IndexModel
+@{
+    ViewData["Title"] = "Đăng tin";
+    ViewData["Description"] = "Đăng tin cho thuê phòng trọ/căn hộ/nhà nguyên căn";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/post.css">
+    <style>
+        .form-section {
+            border: 1px solid #e4e4e4;
+            padding: 16px 18px 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            background: #fff;
+        }
+
+            .form-section h3 {
+                margin: 0 0 14px;
+                font-size: 16px;
+                font-weight: 600;
+            }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .form-group {
+            flex: 1 1 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .form-group label {
+                font-weight: 500;
+                margin-bottom: 6px;
+            }
+
+        .inline-options {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+            .inline-options label {
+                font-weight: 400;
+                display: flex;
+                gap: 6px;
+                align-items: center;
+                cursor: pointer;
+                margin-bottom: 0;
+            }
+
+        .checkbox-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 4px;
+        }
+
+            .checkbox-grid label {
+                background: #f7f7f7;
+                padding: 6px 12px;
+                border-radius: 6px;
+                border: 1px solid #ddd;
+                font-weight: 500;
+            }
+
+            .checkbox-grid input {
+                margin-right: 6px;
+            }
+
+        select:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .validation-summary-errors {
+            border: 1px solid #fca5a5;
+            background: #fef2f2;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+            .validation-summary-errors ul {
+                margin: 0;
+                padding-left: 18px;
+            }
+    </style>
+}
+
+<section class="post-page">
+    <div class="container">
+        <div class="steps">
+            <div class="step active" data-step="1"><span>1</span> Thông tin cơ bản</div>
+            <div class="step" data-step="2"><span>2</span> Hình ảnh</div>
+            <div class="step" data-step="3"><span>3</span> Xem trước</div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+
+                @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+                {
+                    <div class="alert alert-success">@Model.SuccessMessage</div>
+                }
+
+                @Html.ValidationSummary()
+
+                @if (!Model.HasVip)
+                {
+                    <div class="alert" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;margin-bottom:12px;">
+                        Bạn chưa có gói VIP còn hiệu lực. Vui lòng <a href="/Payment/Index" class="link" style="color:#2563eb;font-weight:600;">mua gói tại trang Thanh toán</a> trước khi đăng bài.
+                    </div>
+                }
+
+                @if (Model.HasVip)
+                {
+                    <div class="alert-success" style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            Đang sử dụng: <strong>@(Model.ActiveVip?.PackageName ?? "VIP")</strong>
+                            — Hết hạn: <strong>@(Model.ActiveVip?.ExpiresAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))</strong>
+                        </div>
+                        <a href="/Payment/Index" class="link" style="color:#2563eb;font-weight:600;">Gia hạn</a>
+                    </div>
+                }
+
+                @if (Model.HasVip)
+                {
+                <form id="postForm" method="post">
+                    <div class="step-content" id="step-1">
+
+                        <!-- Section 1: Listing Type -->
+                        <div class="form-section" id="section-listing-type">
+                            <h3>Loại hình phòng</h3>
+                            <div class="form-row">
+                                <div class="form-group" style="max-width:320px;">
+                                    <label>Loại hình *</label>
+                                    <select name="Input.ListingTypeId" required>
+                                        @if (Model.ListingTypes.Count == 0)
+                                        {
+                                            <option value="">(Chưa có loại hình)</option>
+                                        }
+                                        else
+                                        {
+                                            foreach (var t in Model.ListingTypes)
+                                            {
+                                                <option value="@t.ListingTypeId">@t.Name</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Location -->
+                        <div class="form-section" id="section-location">
+                            <h3>Khu vực</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Tỉnh / Thành phố *</label>
+                                    <select id="provinceSelect" name="Input.ProvinceId" required>
+                                        <option value="">-- Chọn tỉnh/thành phố --</option>
+                                        @foreach (var p in Model.Provinces)
+                                        {
+                                            <option value="@p.ProvinceId">@p.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Phường / Xã *</label>
+                                    <select id="wardSelect" name="Input.WardId" disabled required>
+                                        <option value="">-- Chọn phường/xã --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Địa chỉ nhà *</label>
+                                    <input type="text" name="Input.StreetAddress" placeholder="Số nhà, tên đường..." required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Title & Description & Extra -->
+                        <div class="form-section" id="section-title-desc">
+                            <h3>Tiêu đề & Mô tả</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Tiêu đề tin *</label>
+                                    <input type="text" name="Input.Title" maxlength="200" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Mô tả chi tiết *</label>
+                                <textarea name="Input.Description" rows="6" maxlength="1000" required></textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group" style="max-width:240px;">
+                                    <label>Giá thuê (triệu/tháng) *</label>
+                                        <input type="number" min="0" step="0.1" name="Input.Price" placeholder="VD: 5000000" required>
+                                </div>
+                                <div class="form-group" style="max-width:240px;">
+                                    <label>Diện tích (m²) *</label>
+                                        <input type="number" min="0" step="0.1" name="Input.Area" placeholder="VD: 36" required>
+                                </div>
+                                <div class="form-group" style="max-width:220px;">
+                                    <label>Số người tối đa</label>
+                                    <input type="number" min="1" max="50" step="1" name="Input.MaxOccupants" placeholder="VD: 3">
+                                </div>
+                                <div class="form-group" style="max-width:260px;">
+                                    <label>Giới hạn giới tính</label>
+                                    <div class="inline-options">
+                                        <label><input type="radio" name="Input.GenderPref" value="" checked> Không</label>
+                                        <label><input type="radio" name="Input.GenderPref" value="M"> Nam</label>
+                                        <label><input type="radio" name="Input.GenderPref" value="F"> Nữ</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group" style="max-width:220px;">
+                                    <label>Giá điện (đ/kWh)</label>
+                                    <input type="number" min="0" step="0.01" name="Input.ElectricityPrice" placeholder="VD: 3500">
+                                </div>
+                                <div class="form-group" style="max-width:220px;">
+                                    <label>Giá nước (đ/m³)</label>
+                                    <input type="number" min="0" step="0.01" name="Input.WaterPrice" placeholder="VD: 15000">
+                                </div>
+                                <div class="form-group" style="flex:1 1 100%;max-width:100%;">
+                                    <label>Thuộc tính</label>
+                                    <div class="checkbox-grid">
+                                        <label><input type="checkbox" name="Input.InternetIncluded" value="true"> Internet</label>
+                                        <label><input type="checkbox" name="Input.PetAllowed" value="true"> Cho nuôi thú cưng</label>
+                                        <label><input type="checkbox" name="Input.Furnished" value="true"> Nội thất đầy đủ</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 4: Amenities (many-to-many) -->
+                        <div class="form-section" id="section-amenities">
+                            <h3>Tiện nghi bổ sung</h3>
+                            @if (Model.Amenities.Count == 0)
+                            {
+                                <div style="font-size:13px;color:#666;">(Chưa có dữ liệu tiện nghi)</div>
+                            }
+                            else
+                            {
+                                <div class="checkbox-grid">
+                                    @foreach (var a in Model.Amenities)
+                                    {
+                                        <label>
+                                            <input type="checkbox" name="Input.AmenityIds" value="@a.AmenityId" />
+                                            @a.Name
+                                        </label>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                    </div>
+
+                    <!-- Step 2: Images -->
+                    <div class="step-content hidden" id="step-2">
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" id="imageInput" accept="image/*" multiple>
+                            <div class="upload-placeholder">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Kéo & thả ảnh vào đây, hoặc <button type="button" class="btn btn-outline" id="selectImages" type="button">Chọn ảnh</button></p>
+                                <small>Tối đa 12 ảnh, mỗi ảnh ≤ 3MB</small>
+                            </div>
+                        </div>
+                        <div class="gallery" id="gallery"></div>
+                        <!-- Hidden input to store Cloudinary URLs -->
+                        <input type="hidden" id="cloudinaryUrls" name="Input.CloudinaryUrls" />
+                    </div>
+
+                    <!-- Step 3: Preview -->
+                    <div class="step-content hidden" id="step-3">
+                        <div class="preview" id="preview"></div>
+                        <div class="wizard-actions" id="reviewActions" style="margin-top:12px;display:flex;gap:12px;justify-content:flex-end;">
+                            <button type="button" class="btn btn-outline" id="backToEdit">Quay lại</button>
+                            <button type="submit" class="btn btn-primary" id="confirmPost">Hoàn thành</button>
+                        </div>
+                    </div>
+
+                    <!-- Main navigation buttons (for steps 1 and 2) -->
+                    <div class="wizard-actions" id="mainNav">
+                        <button type="button" class="btn btn-outline" id="prevStep" disabled>Trước</button>
+                        <button type="button" class="btn btn-primary" id="nextStep">Tiếp</button>
+                    </div>
+                    @Html.AntiForgeryToken()
+                </form>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/post.js"></script>
+    <script>
+        (function () {
+            const provinceSelect = document.getElementById('provinceSelect');
+            const wardSelect = document.getElementById('wardSelect');
+            const wardsBaseUrl = '@Url.Page(null, "Wards")';
+
+            async function loadWards(provinceId) {
+                wardSelect.innerHTML = '<option value="">Đang tải...</option>';
+                wardSelect.disabled = true;
+                if (!provinceId) {
+                    wardSelect.innerHTML = '<option value="">-- Chọn phường/xã --</option>';
+                    return;
+                }
+                try {
+                    const res = await fetch(`${wardsBaseUrl}&provinceId=${encodeURIComponent(provinceId)}`, {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const data = await res.json();
+                    if (!Array.isArray(data) || data.length === 0) {
+                        wardSelect.innerHTML = '<option value="">(Không có phường/xã)</option>';
+                        wardSelect.disabled = true;
+                        return;
+                    }
+                    wardSelect.innerHTML =
+                        '<option value="">-- Chọn phường/xã --</option>' +
+                        data.map(w => `<option value="${w.wardId}">${w.name}</option>`).join('');
+                    wardSelect.disabled = false;
+                } catch (e) {
+                    wardSelect.innerHTML = '<option value="">Lỗi tải dữ liệu</option>';
+                    wardSelect.disabled = true;
+                    console.error(e);
+                }
+            }
+
+            provinceSelect.addEventListener('change', e => loadWards(e.target.value));
+        })();
+    </script>
+}

@@ -1,0 +1,1476 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.Home.HomeModel
+@{
+    ViewData["Title"] = "Trover - Tìm trọ số 1 Việt Nam";
+    ViewData["Description"] = "Trover - Nền tảng tìm trọ, phòng trọ, căn hộ số 1 Việt Nam. Tìm kiếm dễ dàng, nhanh chóng và chính xác.";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+    string GetVipClass(int r) => r switch
+    {
+        0 => "vip-featured",
+        1 => "vip-1",
+        2 => "vip-2",
+        3 => "vip-3",
+        4 => "vip-other",
+        _ => "normal"
+    };
+    string GetVipLabel(int r, string? code, string? name) => r switch
+    {
+        0 => "VIP Nổi bật",
+        1 => "VIP 1",
+        2 => "VIP 2",
+        3 => "VIP 3",
+        4 => name ?? "VIP",
+        _ => ""
+    };
+    string GetVipRemain(DateTime? expiresUtc)
+    {
+        if (expiresUtc == null) return "";
+        var diff = expiresUtc.Value - DateTime.UtcNow;
+        if (diff.TotalSeconds <= 0) return "Hết hạn";
+        if (diff.TotalDays >= 1) return $"{(int)Math.Ceiling(diff.TotalDays)} ngày còn lại";
+        return diff.TotalHours >= 1
+            ? $"{(int)Math.Ceiling(diff.TotalHours)} giờ còn lại"
+            : $"{(int)Math.Ceiling(diff.TotalMinutes)} phút còn lại";
+    }
+}
+<form id="af-token" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Styles {
+    <style>
+        .search-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .extra-row {
+            margin-top: 12px;
+        }
+
+        .search-field {
+            flex: 1 1 180px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .search-field input.search-input {
+                width: 100%;
+            }
+
+        .amenities-field {
+            flex: 3 1 420px;
+        }
+
+        .amenities-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 110px;
+            overflow: auto;
+            padding: 6px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .amenity-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            padding: 3px 8px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+        }
+
+            .amenity-item input {
+                margin: 0;
+            }
+
+        .search-btn.small {
+            padding: 9px 16px;
+            font-size: 13px;
+        }
+
+        .submit-inline {
+            flex: 0 0 auto;
+            align-self: stretch;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-hint {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #555;
+            font-style: italic;
+        }
+
+        .post-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .post-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px -2px rgba(0,0,0,.06);
+            transition: box-shadow .18s, transform .18s;
+        }
+
+            .post-card:hover {
+                box-shadow: 0 6px 22px -6px rgba(0,0,0,.15);
+            }
+
+            .post-card .thumb-wrap {
+                --card-thumb-h: 350px;
+            }
+
+        /* Post có 1 ảnh: bo tròn ảnh */
+        .post-thumb {
+            position: relative;
+            display: block;
+            aspect-ratio: 16/9;
+            background: #f3f4f6;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+            .post-thumb img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+        .thumb-badges {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .post-card .post-thumb {
+            height: var(--card-thumb-h) !important;
+            aspect-ratio: auto !important;
+        }
+
+        .post-card .thumb-gallery .g-left,
+        .post-card .thumb-gallery .g-right {
+            height: var(--card-thumb-h) !important;
+        }
+
+        .post-card .thumb-gallery {
+            grid-template-columns: 1fr 1fr;
+        }
+
+            .post-card .thumb-gallery .g-right {
+                display: flex !important;
+                flex-direction: column;
+                gap: 8px;
+                overflow: hidden;
+                border-radius: 12px;
+            }
+
+                .post-card .thumb-gallery .g-right img {
+                    flex: 1 1 0;
+                    min-height: 0;
+                    width: 100%;
+                    object-fit: cover;
+                    border-radius: 12px;
+                    display: block;
+                }
+
+        @@media (max-width: 640px) {
+            .post-card .thumb-wrap {
+                --card-thumb-h: 170px;
+            }
+        }
+
+        .tb {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            color: #fff;
+            line-height: 1;
+            backdrop-filter: blur(4px);
+        }
+
+            .tb.type {
+                background: #2563eb;
+            }
+
+        .price-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,.65);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+            .price-badge .u {
+                font-size: 11px;
+                font-weight: 500;
+                margin-left: 2px;
+            }
+
+        .post-body {
+            padding: 16px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .post-title {
+            margin: 0;
+            font-size: 20px;
+            line-height: 1.35;
+            font-weight: 650;
+        }
+
+            .post-title a {
+                text-decoration: none;
+                color: #1f2937;
+            }
+
+                .post-title a:hover {
+                    text-decoration: underline;
+                }
+
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+            .post-meta span {
+                display: inline-flex;
+                gap: 4px;
+                align-items: center;
+            }
+
+        .vip-exp {
+            background: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .post-location {
+            font-size: 13px;
+            color: #555;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+            .post-location.full-address {
+                font-weight: 500;
+                color: #374151;
+            }
+
+            .post-location i {
+                color: #ef4444;
+            }
+
+        .post-desc {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.55;
+            color: #374151;
+            white-space: pre-line;
+        }
+
+        .post-footer-line {
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 8px;
+        }
+
+        .owner-inline {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #475569;
+            flex-wrap: wrap;
+        }
+
+            .owner-inline i {
+                color: #64748b;
+                font-size: 16px;
+            }
+
+        .owner-name {
+            font-weight: 600;
+        }
+
+        .owner-phone {
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+            .owner-phone:hover {
+                text-decoration: underline;
+            }
+
+        .read-more {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1d4ed8;
+            text-decoration: none;
+            padding: 6px 0;
+        }
+
+            .read-more:hover {
+                color: #1e40af;
+                text-decoration: underline;
+            }
+
+        .post-empty {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .sep {
+            opacity: .5;
+        }
+
+        /* VIP màu giữ nguyên */
+        .post-card.vip-featured .post-title a {
+            color: #DC6837;
+        }
+
+        .post-card.vip-1 .post-title a {
+            color: #EB97EE;
+        }
+
+        .post-card.vip-2 .post-title a {
+            color: #EB97EE;
+        }
+
+        .post-card.vip-3 .post-title a {
+            color: #5894E8;
+        }
+
+        .post-card.vip-featured .tb.vip-rank {
+            background: #DC6837;
+        }
+
+        .post-card.vip-1 .tb.vip-rank {
+            background: #EB97EE;
+        }
+
+        .post-card.vip-2 .tb.vip-rank {
+            background: #EB97EE;
+        }
+
+        .post-card.vip-3 .tb.vip-rank {
+            background: #5894E8;
+        }
+
+        .post-card.vip-featured {
+            border-color: #DC6837;
+            box-shadow: 0 0 0 1px #DC6837 inset;
+        }
+
+        .post-card.vip-1 {
+            border-color: #EB97EE;
+            box-shadow: 0 0 0 1px #EB97EE inset;
+        }
+
+        .post-card.vip-2 {
+            border-color: #EB97EE;
+            box-shadow: 0 0 0 1px #EB97EE inset;
+        }
+
+        .post-card.vip-3 {
+            border-color: #5894E8;
+            box-shadow: 0 0 0 1px #5894E8 inset;
+        }
+
+        .post-card.vip-featured:hover {
+            box-shadow: 0 0 0 1px #DC6837 inset, 0 6px 22px -6px rgba(0,0,0,.15);
+        }
+
+        .post-card.vip-1:hover {
+            box-shadow: 0 0 0 1px #EB97EE inset, 0 6px 22px -6px rgba(0,0,0,.15);
+        }
+
+        .post-card.vip-2:hover {
+            box-shadow: 0 0 0 1px #EB97EE inset, 0 6px 22px -6px rgba(0,0,0,.15);
+        }
+
+        .post-card.vip-3:hover {
+            box-shadow: 0 0 0 1px #5894E8 inset, 0 6px 22px -6px rgba(0,0,0,.15);
+        }
+
+        .fav-btn {
+            border: none;
+            background: #f1f5f9;
+            color: #64748b;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: .18s;
+        }
+
+            .fav-btn:hover {
+                background: #fee2e2;
+                color: #dc2626;
+            }
+
+            .fav-btn.favorited {
+                background: #dc2626;
+                color: #fff;
+            }
+
+                .fav-btn.favorited:hover {
+                    background: #b91c1c;
+                }
+
+        .pager {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-page {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: #0f172a;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+            .btn-page:hover {
+                background: #e2e8f0;
+            }
+
+            .btn-page.disabled {
+                pointer-events: none;
+                opacity: .5;
+            }
+
+        .page-status {
+            font-size: 13px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .thumb-wrap.thumb-inset {
+            padding: 10px;
+        }
+
+        .thumb-gallery {
+            --gallery-h: 220px;
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            align-items: stretch;
+            text-decoration: none;
+        }
+
+            .thumb-gallery .g-left,
+            .thumb-gallery .g-right {
+                height: var(--gallery-h);
+            }
+
+            .thumb-gallery .g-left {
+                border-radius: 12px;
+                overflow: hidden;
+            }
+
+                .thumb-gallery .g-left img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    display: block;
+                }
+
+            .thumb-gallery .g-right {
+                display: grid;
+                grid-template-rows: repeat(3, 1fr); /* tối đa 3 ảnh phụ */
+                gap: 8px;
+                overflow: hidden;
+                border-radius: 12px;
+            }
+
+                .thumb-gallery .g-right img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    border-radius: 12px;
+                    display: block;
+                }
+
+            .thumb-gallery .g-badges {
+                position: absolute;
+                top: 8px;
+                left: 8px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+        .tb.price {
+            background: rgba(0,0,0,.65);
+        }
+
+        .posts-with-sidebar {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 22px;
+        }
+
+        @@media (max-width: 992px) {
+            .posts-with-sidebar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .side-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .side-box {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .side-title {
+            margin: 0 0 8px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .side-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 6px;
+        }
+
+            .side-links a {
+                text-decoration: none;
+                color: #1f2937;
+                font-size: 14px;
+            }
+
+                .side-links a:hover {
+                    color: #2563eb;
+                    text-decoration: underline;
+                }
+
+            .side-links.twocol {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 18px;
+                row-gap: 6px;
+                align-items: start;
+            }
+
+                .side-links.twocol li {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+                    .side-links.twocol li::before {
+                        content: "›";
+                        color: #f97316;
+                        font-weight: 700;
+                        line-height: 1;
+                    }
+
+                .side-links.twocol a {
+                    color: #1d4ed8;
+                    text-decoration: none;
+                }
+
+                    .side-links.twocol a:hover {
+                        color: #1e40af;
+                        text-decoration: underline;
+                    }
+
+        @@media (max-width: 640px) {
+            .side-links.twocol {
+                grid-template-columns: 1fr;
+            }
+
+            .thumb-gallery {
+                --gallery-h: 170px;
+            }
+        }
+
+
+        .post-head {
+            display: grid !important;
+            grid-template-columns: minmax(0,1fr) auto;
+            column-gap: 16px;
+            align-items: flex-start;
+        }
+
+            .post-head .post-title {
+                margin: 0;
+                min-width: 0;
+            }
+
+                .post-head .post-title a {
+                    display: block;
+                    overflow-wrap: anywhere;
+                    word-break: break-word;
+                }
+
+            .post-head .fav-btn {
+                flex: 0 0 auto;
+                margin-left: 4px;
+            }
+
+        .latest-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .latest-item {
+            display: grid;
+            grid-template-columns: 92px 1fr;
+            gap: 10px;
+            align-items: start;
+            padding: 10px 2px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+            .latest-item + .latest-item {
+                border-top: 1px solid #e5e7eb;
+            }
+
+        .latest-thumb {
+            width: 92px;
+            aspect-ratio: 4/3;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f3f4f6;
+        }
+
+            .latest-thumb img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+        .latest-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .latest-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .latest-sub {
+            font-size: 12px;
+            color: #475569;
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .latest-price {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+            .latest-price .u {
+                font-size: 11px;
+                font-weight: 600;
+                margin-left: 2px;
+            }
+
+        .dot {
+            opacity: .6;
+        }
+
+        .latest-item:hover .latest-title {
+            text-decoration: underline;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 8px;
+        }
+
+            .info-list li {
+                display: grid;
+                grid-template-columns: 18px 1fr;
+                column-gap: 10px;
+                align-items: start;
+                font-size: 14px;
+                color: #374151;
+            }
+
+            .info-list .ii {
+                width: 18px;
+                text-align: center;
+                color: #2563eb;
+                font-size: 14px;
+                line-height: 1.2;
+                margin-top: 2px;
+            }
+
+        .note-list .ii {
+            color: #f59e0b;
+        }
+
+        .pager-nums {
+            margin-top: 6px;
+        }
+
+        .btn-page.current {
+            background: #1d4ed8;
+            color: #fff;
+            pointer-events: none;
+        }
+
+        .pager-ellipsis {
+            padding: 0 6px;
+            color: #64748b;
+            font-weight: 700;
+            user-select: none;
+        }
+
+        .testimonials .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .testimonials .testimonial-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .testimonials .testimonial-content {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .testimonials .testimonial-author {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+    </style>
+}
+
+<!-- Hero Section -->
+<section class="hero" id="hero" style="margin-top:3rem; scroll-margin-top: 84px;">
+    <div class="hero-bg">
+        <div class="hero-pattern"></div>
+        <div class="hero-overlay"></div>
+    </div>
+
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">
+                    Tìm <span class="highlight">phòng trọ</span>
+                    <br>dễ dàng, nhanh chóng
+                </h1>
+                <p class="hero-subtitle">
+                    Hơn 50,000+ phòng trọ, căn hộ đang chờ bạn.
+                    Tìm kiếm thông minh với bộ lọc chi tiết và bản đồ trực quan.
+                </p>
+
+                <!-- Quick Stats -->
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">@Model.TotalListingsDisplay</div>
+                        <div class="stat-label">Tin đăng</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">@Model.TotalUsersDisplay</div>
+                        <div class="stat-label">Người dùng</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">@Model.OnlineNowDisplay</div>
+                        <div class="stat-label">Đang online</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="search-container" id="search-section" style="scroll-margin-top: 84px;">
+                <div class="search-box">
+                    @* <div class="search-tabs">
+                            <button class="search-tab active" data-type="room">Phòng trọ</button>
+                            <button class="search-tab" data-type="apartment">Căn hộ</button>
+                            <button class="search-tab" data-type="house">Nhà nguyên căn</button>
+                            <button class="search-tab" data-type="mini">Căn hộ mini</button>
+                        </div> *@
+
+                    <form class="search-form" method="get">
+                        <!-- Hàng 1 -->
+                        <div class="search-row">
+                            <div class="search-field">
+                                <i class="fas fa-search"></i>
+                                <input type="text" name="q" value="@Model.Q" placeholder="Từ khóa tiêu đề..." class="search-input" />
+                            </div>
+
+                            <div class="search-field">
+                                <select name="ProvinceId" class="search-select" onchange="this.form.submit()">
+                                    <option value="">Tỉnh/Thành</option>
+                                    @foreach (var p in Model.Provinces)
+                                    {
+                                        <option value="@p.ProvinceId" selected="@(Model.ProvinceId == p.ProvinceId)">@p.Name</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="search-field">
+                                <select name="WardId" class="search-select" @(Model.ProvinceId == null ? "disabled" : "") onchange="this.form.submit()">
+                                    <option value="">Phường/Xã</option>
+                                    @foreach (var w in Model.Wards)
+                                    {
+                                        <option value="@w.WardId" selected="@(Model.WardId == w.WardId)">@w.Name</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="search-field">
+                                <select name="FurnishedFilter" class="search-select">
+                                    <option value="">Nội thất?</option>
+                                    <option value="true" selected="@(Model.FurnishedFilter == true)">Có</option>
+                                    <option value="false" selected="@(Model.FurnishedFilter == false)">Không</option>
+                                </select>
+                            </div>
+
+                            <div class="search-field">
+                                <select name="InternetFilter" class="search-select">
+                                    <option value="">Internet?</option>
+                                    <option value="true" selected="@(Model.InternetFilter == true)">Có</option>
+                                    <option value="false" selected="@(Model.InternetFilter == false)">Không</option>
+                                </select>
+                            </div>
+
+                            <div class="search-field">
+                                <select name="PetFilter" class="search-select">
+                                    <option value="">Thú cưng?</option>
+                                    <option value="true" selected="@(Model.PetFilter == true)">Cho phép</option>
+                                    <option value="false" selected="@(Model.PetFilter == false)">Không</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="search-btn">
+                                <i class="fas fa-search"></i> Lọc
+                            </button>
+                        </div>
+
+                        <!-- Hàng 2 (Loại phong` + Tiện ích) -->
+                        <div class="search-row extra-row">
+                            <div class="search-field">
+                                <select name="ListingTypeId" class="search-select">
+                                    <option value="">Loại tin</option>
+                                    @foreach (var lt in Model.ListingTypes)
+                                    {
+                                        <option value="@lt.ListingTypeId" selected="@(Model.ListingTypeId == lt.ListingTypeId)">@lt.Name</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="search-field amenities-field">
+                                <div class="amenities-box">
+                                    @foreach (var a in Model.Amenities)
+                                    {
+                                        var checkedAttr = Model.AmenityIds != null && Model.AmenityIds.Contains(a.AmenityId);
+                                        <label class="amenity-item">
+                                            <input type="checkbox" name="AmenityIds" value="@a.AmenityId" @(checkedAttr ? "checked" : null) />
+                                            <span>@a.Name</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="search-field submit-inline">
+                                <button type="submit" class="search-btn small">
+                                    Áp dụng
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="search-hint">
+                            Chọn nhiều tiện ích: hệ thống sẽ tìm các tin có ĐẦY ĐỦ tất cả tiện ích đã chọn.
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+@* <section class="categories">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Tìm theo danh mục</h2>
+                <p class="section-subtitle">Chọn loại hình phù hợp với nhu cầu của bạn</p>
+            </div>
+
+            <div class="categories-grid">
+                <div class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <h3 class="category-title">Phòng trọ</h3>
+                    <p class="category-desc">Phòng trọ giá rẻ, tiện nghi</p>
+                    <div class="category-count">25,000+ tin</div>
+                    <a href="../categories/room.html" class="category-link">Xem tất cả <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h3 class="category-title">Căn hộ</h3>
+                    <p class="category-desc">Căn hộ chung cư cao cấp</p>
+                    <div class="category-count">15,000+ tin</div>
+                    <a href="../categories/apartment.html" class="category-link">Xem tất cả <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-house-user"></i>
+                    </div>
+                    <h3 class="category-title">Nhà nguyên căn</h3>
+                    <p class="category-desc">Nhà thuê cho gia đình</p>
+                    <div class="category-count">8,000+ tin</div>
+                    <a href="../categories/house.html" class="category-link">Xem tất cả <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-bed"></i>
+                    </div>
+                    <h3 class="category-title">Căn hộ mini</h3>
+                    <p class="category-desc">Căn hộ mini tiện nghi</p>
+                    <div class="category-count">12,000+ tin</div>
+                    <a href="../categories/mini.html" class="category-link">Xem tất cả <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section> *@
+
+<!-- Featured Properties -->
+<section id="kenh-thong-tin-tro" class="featured-properties">
+    <div class="container posts-with-sidebar">
+        <div class="main-col">
+            <div class="post-list">
+                @if (Model.FeaturedListings.Count == 0)
+                {
+                    <div class="post-empty">Hiện chưa có tin nào.</div>
+                }
+                else
+                {
+                    foreach (var item in Model.FeaturedListings)
+                    {
+                        var imgs = item.ImageUrls ?? new List<string>();
+                        var cover = imgs.FirstOrDefault()
+                        ?? (string.IsNullOrWhiteSpace(item.CoverImage)
+                        ? "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=900&h=600&fit=crop"
+                        : item.CoverImage);
+                        var vipClass = GetVipClass(item.VipRank);
+                        var vipLabel = ""; // removed VIP label display on Home
+                        var remain = GetVipRemain(item.VipExpiresAt);
+
+                        <article class="post-card @vipClass">
+                            <div class="thumb-wrap thumb-inset">
+                                @if (imgs.Count > 1)
+                                {
+                                    <a class="thumb-gallery" asp-page="/Detail/Detail" asp-route-id="@item.ListingId">
+                                        <div class="g-left"><img src="@cover" alt="@item.Title" loading="lazy" /></div>
+                                        <div class="g-right">
+                                            @foreach (var im in imgs.Skip(1).Take(3))
+                                            {
+                                                <img src="@im" alt="@item.Title" loading="lazy" />
+                                            }
+                                        </div>
+                                        <div class="g-badges">
+                                            <span class="tb type">@item.ListingTypeName</span>
+                                            <span class="tb price">@item.DisplayPriceWithUnit</span>
+                                        </div>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a class="post-thumb" asp-page="/Detail/Detail" asp-route-id="@item.ListingId">
+                                        <img src="@cover" alt="@item.Title" loading="lazy" />
+                                        <div class="thumb-badges">
+                                            <span class="tb type">@item.ListingTypeName</span>
+                                        </div>
+                                        <div class="price-badge">@item.DisplayPriceWithUnit</div>
+                                    </a>
+                                }
+                            </div>
+
+                            <div class="post-body">
+                                <div class="post-head">
+                                    <h3 class="post-title">
+                                        <a asp-page="/Detail/Detail" asp-route-id="@item.ListingId">@item.Title</a>
+                                    </h3>
+                                    @if (Model.CurrentUserId.HasValue && Model.CurrentUserId.Value != item.OwnerId)
+                                    {
+                                        <button type="button"
+                                                class="fav-btn @(item.IsFavorited ? "favorited" : "")"
+                                                data-id="@item.ListingId"
+                                                aria-label="Lưu tin"
+                                                title="@(item.IsFavorited ? "Bỏ lưu" : "Lưu tin")">
+                                            <i class="fas fa-heart"></i>
+                                        </button>
+                                    }
+                                </div>
+                                <div class="post-meta">
+                                    <span><i class="fas fa-ruler-combined"></i> @item.AreaM2 m²</span>
+                                    <span><i class="fas fa-user"></i> @item.GenderDisplay</span>
+                                    @if (item.InternetIncluded)
+                                    {
+                                        <span><i class="fas fa-wifi"></i> Internet</span>
+                                    }
+                                    @if (item.Furnished)
+                                    {
+                                        <span><i class="fas fa-couch"></i> Nội thất</span>
+                                    }
+                                    @if (item.PetAllowed)
+                                    {
+                                        <span><i class="fas fa-paw"></i> Thú cưng</span>
+                                    }
+                                    <span><i class="fas fa-clock"></i> @Model.GetRelativeTime(item.CreatedAt)</span>
+                                    @if (!string.IsNullOrEmpty(remain) && item.VipRank <= 4)
+                                    {
+                                        <span class="vip-exp"><i class="fas fa-hourglass-half"></i> @remain</span>
+                                    }
+                                </div>
+                                <div class="post-location full-address"><i class="fas fa-map-marker-alt"></i> @(string.IsNullOrWhiteSpace(item.FullAddress) ? "(Đang cập nhật địa chỉ)" : item.FullAddress)</div>
+                                @if (!string.IsNullOrWhiteSpace(item.ShortDescription))
+                                {
+                                    <p class="post-desc">@item.ShortDescription</p>
+                                }
+                                <div class="post-footer-line">
+                                    <div class="owner-inline">
+                                        <i class="fas fa-user-circle"></i>
+                                        <span class="owner-name">@item.OwnerFullName</span>
+                                        @if (!string.IsNullOrWhiteSpace(item.OwnerPhone))
+                                        {
+                                            <span class="sep">•</span>
+                                            <a class="owner-phone" href="tel:@item.OwnerPhone">@item.OwnerPhone</a>
+                                        }
+                                    </div>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <!-- Keep only one pager: Prev/Status/Next -->
+                <nav class="pager" aria-label="Phân trang">
+                    <a class="btn-page @(Model.PageIndex <= 1 ? "disabled" : "")"
+                       asp-page="/Home/Home"
+                       asp-route-PageIndex="@(Model.PageIndex - 1)"
+                       asp-route-Q="@Model.Q"
+                       asp-route-ProvinceId="@Model.ProvinceId"
+                       asp-route-WardId="@Model.WardId"
+                       asp-route-FurnishedFilter="@Model.FurnishedFilter"
+                       asp-route-InternetFilter="@Model.InternetFilter"
+                       asp-route-PetFilter="@Model.PetFilter"
+                       asp-route-ListingTypeId="@Model.ListingTypeId"
+                       asp-route-PriceMinVnd="@Model.PriceMinVnd"
+                       asp-route-PriceMaxVnd="@Model.PriceMaxVnd"
+                       asp-route-AreaMinM2="@Model.AreaMinM2"
+                       asp-route-AreaMaxM2="@Model.AreaMaxM2"
+                       asp-fragment="kenh-thong-tin-tro">
+                        ‹ Trước
+                    </a>
+
+                    <span class="page-status">Trang @Model.PageIndex / @Model.TotalPages</span>
+
+                    <a class="btn-page @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")"
+                       asp-page="/Home/Home"
+                       asp-route-PageIndex="@(Model.PageIndex + 1)"
+                       asp-route-Q="@Model.Q"
+                       asp-route-ProvinceId="@Model.ProvinceId"
+                       asp-route-WardId="@Model.WardId"
+                       asp-route-FurnishedFilter="@Model.FurnishedFilter"
+                       asp-route-InternetFilter="@Model.InternetFilter"
+                       asp-route-PetFilter="@Model.PetFilter"
+                       asp-route-ListingTypeId="@Model.ListingTypeId"
+                       asp-route-PriceMinVnd="@Model.PriceMinVnd"
+                       asp-route-PriceMaxVnd="@Model.PriceMaxVnd"
+                       asp-route-AreaMinM2="@Model.AreaMinM2"
+                       asp-route-AreaMaxM2="@Model.AreaMaxM2"
+                       asp-fragment="kenh-thong-tin-tro">
+                        Sau ›
+                    </a>
+                </nav>
+            }
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="side-col">
+            <div class="side-box">
+                <h3 class="side-title">Xem theo khoảng giá</h3>
+                <ul class="side-links twocol">
+                    <li><a asp-page="/Home/Home" asp-route-PriceMaxVnd="1000000" asp-fragment="kenh-thong-tin-tro">Dưới 1 triệu</a></li>
+                    <li><a asp-page="/Home/Home" asp-route-PriceMinVnd="1000000" asp-route-PriceMaxVnd="2000000" asp-fragment="kenh-thong-tin-tro">Từ 1 - 2 triệu</a></li>
+
+                    <li><a asp-page="/Home/Home" asp-route-PriceMinVnd="2000000" asp-route-PriceMaxVnd="3000000" asp-fragment="kenh-thong-tin-tro">Từ 2 - 3 triệu</a></li>
+                    <li><a asp-page="/Home/Home" asp-route-PriceMinVnd="3000000" asp-route-PriceMaxVnd="5000000" asp-fragment="kenh-thong-tin-tro">Từ 3 - 5 triệu</a></li>
+
+                    <li><a asp-page="/Home/Home" asp-route-PriceMinVnd="5000000" asp-route-PriceMaxVnd="7000000" asp-fragment="kenh-thong-tin-tro">Từ 5 - 7 triệu</a></li>
+                    <li><a asp-page="/Home/Home" asp-route-PriceMinVnd="7000000" asp-route-PriceMaxVnd="10000000" asp-fragment="kenh-thong-tin-tro">Từ 7 - 10 triệu</a></li>
+
+                    <li><a asp-page="/Home/Home" asp-route-PriceMinVnd="10000000" asp-route-PriceMaxVnd="15000000" asp-fragment="kenh-thong-tin-tro">Từ 10 - 15 triệu</a></li>
+                    <li><a asp-page="/Home/Home" asp-route-PriceMinVnd="15000000" asp-fragment="kenh-thong-tin-tro">Trên 15 triệu</a></li>
+                </ul>
+            </div>
+
+            <div class="side-box">
+                <h3 class="side-title">Xem theo diện tích</h3>
+                <ul class="side-links twocol">
+                    <li><a asp-page="/Home/Home" asp-route-AreaMaxM2="20" asp-fragment="kenh-thong-tin-tro">Dưới 20 m²</a></li>
+                    <li><a asp-page="/Home/Home" asp-route-AreaMinM2="20" asp-route-AreaMaxM2="30" asp-fragment="kenh-thong-tin-tro">Từ 20 - 30 m²</a></li>
+
+                    <li><a asp-page="/Home/Home" asp-route-AreaMinM2="30" asp-route-AreaMaxM2="50" asp-fragment="kenh-thong-tin-tro">Từ 30 - 50 m²</a></li>
+                    <li><a asp-page="/Home/Home" asp-route-AreaMinM2="50" asp-route-AreaMaxM2="70" asp-fragment="kenh-thong-tin-tro">Từ 50 - 70 m²</a></li>
+
+                    <li><a asp-page="/Home/Home" asp-route-AreaMinM2="70" asp-route-AreaMaxM2="90" asp-fragment="kenh-thong-tin-tro">Từ 70 - 90 m²</a></li>
+                    <li><a asp-page="/Home/Home" asp-route-AreaMinM2="90" asp-fragment="kenh-thong-tin-tro">Trên 90 m²</a></li>
+                </ul>
+            </div>
+
+            @if (Model.LatestListingsSidebar?.Count > 0)
+            {
+                <div class="side-box latest-box">
+                    <h3 class="side-title">Tin mới đăng</h3>
+                    <div class="latest-list">
+                        @foreach (var n in Model.LatestListingsSidebar)
+                        {
+                            var cover = string.IsNullOrWhiteSpace(n.CoverImage)
+                            ? "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&h=400&fit=crop"
+                            : n.CoverImage;
+                            <a class="latest-item" asp-page="/Detail/Detail" asp-route-id="@n.ListingId" title="@n.Title">
+                                <div class="latest-thumb">
+                                    <img src="@cover" alt="@n.Title" loading="lazy" />
+                                </div>
+                                <div class="latest-info">
+                                    <div class="latest-title">@n.Title</div>
+                                    <div class="latest-sub">
+                                        <span class="latest-price">@n.DisplayPriceWithUnit</span>
+                                        <span class="dot">•</span>
+                                        <span class="latest-time">@Model.GetRelativeTime(n.CreatedAt)</span>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="side-box">
+                <h3 class="side-title">Hướng dẫn</h3>
+                <ul class="info-list guide-list">
+                    <li><i class="ii fas fa-search"></i><span>Dùng ô tìm kiếm và bộ lọc để lọc nhanh theo tỉnh, phường, loại tin và tiện ích.</span></li>
+                    <li><i class="ii fas fa-filter"></i><span>Có thể chọn nhiều tiện ích; hệ thống chỉ trả về tin thỏa TẤT CẢ tiện ích đã chọn.</span></li>
+                    <li><i class="ii fas fa-heart"></i><span>Nhấn “Lưu tin” để thêm vào mục Tin đã lưu và xem lại sau.</span></li>
+                    <li><i class="ii fas fa-bell"></i><span>Vào mục Thông báo để theo dõi tin mới phù hợp tiêu chí.</span></li>
+                </ul>
+            </div>
+
+            <div class="side-box">
+                <h3 class="side-title">Lưu ý</h3>
+                <ul class="info-list note-list">
+                    <li><i class="ii fas fa-shield-alt"></i><span>Kiểm tra thông tin người đăng và địa chỉ thực tế trước khi đặt cọc.</span></li>
+                    <li><i class="ii fas fa-triangle-exclamation"></i><span>Không chuyển tiền khi chưa xem phòng và chưa có thỏa thuận rõ ràng.</span></li>
+                    <li><i class="ii fas fa-file-contract"></i><span>Luôn ký hợp đồng, ghi rõ chi phí điện, nước, Internet và các khoản phát sinh.</span></li>
+                    <li><i class="ii fas fa-flag"></i><span>Báo cáo tin xấu tại mục Hỗ trợ nếu phát hiện dấu hiệu bất thường.</span></li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="why-choose-us">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Tại sao chọn Trover?</h2>
+            <p class="section-subtitle">Chúng tôi cam kết mang đến trải nghiệm tốt nhất</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3 class="feature-title">Tìm kiếm thông minh</h3>
+                <p class="feature-desc">Bộ lọc chi tiết, tìm kiếm theo vị trí, giá cả, tiện ích</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="feature-title">Tin đăng uy tín</h3>
+                <p class="feature-desc">Kiểm duyệt kỹ lưỡng, đảm bảo thông tin chính xác</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3 class="feature-title">Ứng dụng di động</h3>
+                <p class="feature-desc">Tìm trọ mọi lúc, mọi nơi với app mobile tiện lợi</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3 class="feature-title">Hỗ trợ 24/7</h3>
+                <p class="feature-desc">Đội ngũ hỗ trợ chuyên nghiệp, sẵn sàng giúp đỡ</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Khách hàng nói gì về chúng tôi</h2>
+            <p class="section-subtitle">Các đánh giá 5 sao mới nhất</p>
+        </div>
+
+        <div class="testimonials-grid">
+            @if (Model.TopFiveStarFeedbacks?.Count > 0)
+            {
+                @foreach (var t in Model.TopFiveStarFeedbacks)
+                {
+                    <div class="testimonial-card">
+                        <div class="testimonial-content">
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                @(!string.IsNullOrWhiteSpace(t.Message) ? $"\"{t.Message}\"" : "\"Rất hài lòng!\"")
+                            </p>
+                        </div>
+                        <div class="testimonial-author">
+                            <img src="~/logo.png" alt="@t.DisplayName" class="author-avatar">
+                            <div class="author-info">
+                                <div class="author-name">@t.DisplayName</div>
+                                <div class="author-title">@t.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <div class="testimonial-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="testimonial-text">"Chưa có phản hồi 5 sao. Hãy là người đầu tiên!"</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <img src="~/logo.png" alt="Trover" class="author-avatar">
+                        <div class="author-info">
+                            <div class="author-name">Trover</div>
+                            <div class="author-title">—</div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta">
+    <div class="container">
+        <div class="cta-content">
+            <h2 class="cta-title">Sẵn sàng tìm ngôi nhà mơ ước?</h2>
+            <p class="cta-subtitle">Tham gia cùng hơn 1 triệu người dùng đã tìm được nơi ở phù hợp</p>
+            <div class="cta-buttons">
+                <a href="#" class="btn btn-primary btn-lg">Bắt đầu tìm kiếm</a>
+                <a href="#" class="btn btn-outline btn-lg">Đăng tin miễn phí</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/homepage.js"></script>
+    <script>
+        (function() {
+            const tokenInput = document.querySelector('#af-token input[name="__RequestVerificationToken"]');
+            const token = tokenInput?.value;
+
+            function toggleFavorite(btn) {
+                if (!token) {
+                    alert('Không tìm thấy token bảo mật. Hãy tải lại trang (F5) và thử lại.');
+                    return;
+                }
+                const id = btn.getAttribute('data-id');
+                if (!id) return;
+
+                btn.disabled = true;
+                fetch('@Url.Page("Home", "ToggleFavorite")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': token
+                    },
+                    body: `id=${encodeURIComponent(id)}&__RequestVerificationToken=${encodeURIComponent(token)}`
+                })
+                .then(r => {
+                    if (r.status === 401) {
+                        window.location.href = '/Auth/Login?returnUrl=' + encodeURIComponent(location.pathname);
+                        return Promise.reject('401');
+                    }
+                    return r.json();
+                })
+                .then(res => {
+                    if (!res) return;
+                    if (res.requiresLogin) {
+                        window.location.href = '/Auth/Login?returnUrl=' + encodeURIComponent(location.pathname);
+                        return;
+                    }
+                    if (!res.success) {
+                        if (res.message) alert(res.message);
+                        return;
+                    }
+                    btn.classList.toggle('favorited', !!res.favorited);
+                    btn.title = res.favorited ? 'Bỏ lưu' : 'Lưu tin';
+                })
+                .catch(err => {
+                    if (err !== '401') console.error(err);
+                })
+                .finally(() => btn.disabled = false);
+            }
+
+            document.addEventListener('click', e => {
+                const btn = e.target.closest('.fav-btn');
+                if (btn) {
+                    e.preventDefault();
+                    toggleFavorite(btn);
+                }
+            });
+        })();
+    </script>
+    <script>
+        (function () {
+            const params = new URLSearchParams(location.search);
+            if (params.get('noScroll') === '1') return;
+
+            const hash = location.hash;
+
+            function scrollToWithOffset(id) {
+                const target = document.getElementById(id);
+                if (!target) return;
+                const header = document.getElementById('header');
+                const offset = (header?.offsetHeight || 0) + 8;
+                const y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
+
+            function run() {
+                if (hash === '#hero') { scrollToWithOffset('hero'); return; }
+                if (hash === '#search-section' || hash === '#search') { scrollToWithOffset('search-section'); return; }
+                // Mặc định (không có anchor): cuộn tới kênh thông tin trọ
+                scrollToWithOffset('kenh-thong-tin-tro');
+            }
+            if (document.readyState === 'complete') {
+                setTimeout(run, 100);
+            } else {
+                window.addEventListener('load', () => setTimeout(run, 200));
+            }
+        })();
+    </script>
+}

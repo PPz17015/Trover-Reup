@@ -1,0 +1,1063 @@
+﻿@page "{id:long}"
+@model TimTroProMaxApplication.Pages.Detail.DetailModel
+@{
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+    var l = Model.Listing!;
+    var cover = l.ListingImages.FirstOrDefault()?.Url
+        ?? "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=500&fit=crop";
+    string genderText = string.IsNullOrWhiteSpace(l.GenderPref)
+        ? "Không giới hạn"
+        : (l.GenderPref == "M" ? "Nam" : (l.GenderPref == "F" ? "Nữ" : "Khác"));
+    string postedAt = l.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+    string provinceName = l.Province?.Name ?? "(Chưa có)";
+    string wardName = l.Ward?.Name ?? "(Chưa có)";
+    string fullAddress = string.IsNullOrWhiteSpace(Model.Address) ? "(Chưa cập nhật địa chỉ)" : Model.Address;
+
+    // Gia nô url
+    var ownerPhoneRaw = l.Owner?.Phone ?? "";
+    var ownerPhoneDigits = new string(ownerPhoneRaw.Where(char.IsDigit).ToArray());
+    var zaloUrl = string.IsNullOrEmpty(ownerPhoneDigits) ? "" : $"https://zalo.me/{ownerPhoneDigits}";
+
+    var vipExpireText = Model.OwnerVipExpiresAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+    var vipRemainText = Model.Remain(Model.OwnerVipExpiresAt);
+
+    // Share URL
+    var shareUrl = $"{Request.Scheme}://{Request.Host}{Url.Page("/Detail/Detail", new { id = l.ListingId })}";
+}
+<form id="af-token" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Styles {
+    <style>
+        :root {
+            --detail-header-offset: 72px;
+        }
+
+        .listing-detail {
+            padding-top: var(--detail-header-offset);
+        }
+
+        .detail-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+
+        .detail-main {
+            flex: 1 1 660px;
+            min-width: 320px;
+        }
+
+        .cover-box {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+            .cover-box img {
+                width: 100%;
+                max-height: 480px;
+                object-fit: cover;
+                border-radius: 14px;
+            }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,.45);
+            color: #fff;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+            .nav-btn:hover {
+                background: rgba(0,0,0,.6);
+            }
+
+        .nav-prev {
+            left: 10px;
+        }
+
+        .nav-next {
+            right: 10px;
+        }
+
+        .badges {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .img-badge {
+            background: rgba(0,0,0,.55);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 18px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .thumb-strip {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 6px 0;
+            margin: 8px 0 18px;
+        }
+
+            .thumb-strip::-webkit-scrollbar {
+                height: 6px;
+            }
+
+            .thumb-strip::-webkit-scrollbar-thumb {
+                background: #e5e7eb;
+                border-radius: 6px;
+            }
+
+        .thumb-item {
+            flex: 0 0 auto;
+            width: 54px;
+            height: 40px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .thumb {
+            width: 180px;
+            height: 135px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            display: block;
+            transform: scale(0.3);
+            transform-origin: top left;
+        }
+
+            .thumb.active {
+                border-color: #2563eb;
+            }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 26px;
+        }
+
+            .panel h1 {
+                margin: 0 0 8px;
+                font-size: 30px;
+                font-weight: 650;
+                line-height: 1.25;
+            }
+
+        .price-main {
+            font-size: 30px;
+            font-weight: 700;
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 4px 0 14px;
+        }
+
+        .chip {
+            background: #eef2ff;
+            color: #4338ca;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 18px;
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .type-chip {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(210px,1fr));
+            gap: 14px;
+            margin-top: 4px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 13px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .desc-text {
+            white-space: pre-wrap;
+            font-size: 15px;
+            line-height: 1.55;
+            color: #333;
+            margin: 0;
+        }
+
+        .section-title-sm {
+            margin: 0 0 14px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+            .amenities span {
+                background: #eef2ff;
+                color: #4338ca;
+                padding: 6px 12px;
+                border-radius: 16px;
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+        aside.sidebar {
+            width: 340px;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .owner-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 18px 20px;
+        }
+
+        .owner-flex {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .owner-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #555;
+            font-size: 20px;
+        }
+
+        .btn-group {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .notice {
+            background: #fff7ed;
+            border: 1px solid #fdba74;
+            color: #7c2d12;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+            .notice i {
+                color: #ea580c;
+                margin-top: 2px;
+            }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .contact-item .label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .contact-item .value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+            .contact-item .value a {
+                color: #1d4ed8;
+                text-decoration: none;
+            }
+
+                .contact-item .value a:hover {
+                    text-decoration: underline;
+                }
+
+        .contact-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+            .contact-actions .btn-contact {
+                flex: 0 0 auto;
+                min-width: auto;
+                padding: 6px 10px;
+                border-radius: 10px;
+                font-size: 14px;
+                line-height: 1;
+                justify-content: center;
+                gap: 6px;
+            }
+
+                .contact-actions .btn-contact i {
+                    font-size: 14px;
+                }
+
+        .btn-contact {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-phone {
+            background: #10B981;
+            color: #fff;
+        }
+
+            .btn-phone:hover {
+                background: #0ea371;
+                color: #fff;
+            }
+
+        .btn-zalo {
+            background: #2563eb;
+            color: #fff;
+        }
+
+            .btn-zalo:hover {
+                background: #1e40af;
+                color: #fff;
+            }
+
+        .muted {
+            color: #6b7280;
+            font-size: 13px;
+            align-self: center;
+        }
+
+        aside.sidebar .btn-contact {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* New buttons */
+        .btn-save {
+            background: #f1f5f9;
+            color: #374151;
+        }
+
+            .btn-save:hover {
+                background: #e5e7eb;
+            }
+
+            .btn-save.favorited {
+                background: #dc2626;
+                color: #fff;
+            }
+
+                .btn-save.favorited:hover {
+                    background: #b91c1c;
+                }
+
+        .btn-share {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+            .btn-share:hover {
+                background: #e5e7eb;
+            }
+
+        .btn-report {
+            background: #f59e0b;
+            color: #fff;
+        }
+
+            .btn-report:hover {
+                background: #d97706;
+            }
+
+        /* Right drawer */
+        .drawer {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            display: none;
+            z-index: 1000;
+        }
+
+            .drawer.open {
+                display: block;
+            }
+
+        .drawer-panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: auto;
+            height: 100vh;
+            width: min(92vw,420px);
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 10px 0 24px rgba(0,0,0,.2);
+            transform: translateX(-100%);
+            transition: transform .2s ease;
+        }
+
+        .drawer.open .drawer-panel {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 1;
+        }
+
+        .drawer-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .drawer-close {
+            border: none;
+            background: transparent;
+            font-size: 20px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow: auto;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drawer-footer {
+            padding: 12px 16px;
+            border-top: 1px solid #e5e7eb;
+            position: sticky;
+            bottom: 0;
+            background: #fff;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .form-control, .share-input {
+            width: 100%;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: #fff;
+        }
+
+            .btn-primary:hover {
+                background: #1e40af;
+            }
+
+        .btn-outline {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+            .btn-outline:hover {
+                background: #e5e7eb;
+            }
+
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .text-danger {
+            color: #dc2626;
+            font-size: 13px;
+        }
+        /* Hàng 3 nút nhỏ: Lưu/Chia sẻ/Báo cáo */
+        .sub-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #e5e7eb; /* hợp với card trắng của sidebar */
+        }
+
+        .sub-action {
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 6px;
+            cursor: pointer;
+            color: #374151; /* màu chữ sidebar */
+        }
+
+            .sub-action:hover {
+                background: #f8fafc;
+            }
+
+            .sub-action i {
+                font-size: 18px;
+            }
+
+            .sub-action span {
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            /* Trạng thái đã lưu: icon + nhãn màu đỏ, giữ dấu hiệu nổi bật */
+            .sub-action.favorited i,
+            .sub-action.favorited span {
+                color: #dc2626;
+            }
+
+        .side-title {
+            margin: 0 0 8px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .latest-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .latest-item {
+            display: grid;
+            grid-template-columns: 92px 1fr;
+            gap: 10px;
+            align-items: start;
+            padding: 10px 2px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+            .latest-item + .latest-item {
+                border-top: 1px solid #e5e7eb;
+            }
+
+        .latest-thumb {
+            width: 92px;
+            aspect-ratio: 4/3;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f3f4f6;
+        }
+
+            .latest-thumb img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+        .latest-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .latest-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .latest-sub {
+            font-size: 12px;
+            color: #475569;
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .latest-price {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+            .latest-price .u {
+                font-size: 11px;
+                font-weight: 600;
+                margin-left: 2px;
+            }
+
+        .dot {
+            opacity: .6;
+        }
+
+        .latest-item:hover .latest-title {
+            text-decoration: underline;
+        }
+    </style>
+}
+
+<section class="listing-detail">
+    <div class="container">
+        <div class="detail-wrap">
+            <div class="detail-main">
+                <!-- Ảnh chính -->
+                <div class="cover-box">
+                    <button type="button" class="nav-btn nav-prev" aria-label="Ảnh trước" onclick="galleryPrev()"><i class="fas fa-chevron-left"></i></button>
+                    <img id="main-image" src="@cover" alt="@l.Title">
+                    <button type="button" class="nav-btn nav-next" aria-label="Ảnh sau" onclick="galleryNext()"><i class="fas fa-chevron-right"></i></button>
+                    <div class="badges">
+                        @if (l.IsVip)
+                        {
+                            <span class="img-badge">VIP</span>
+                        }
+                        @if (l.IsHot)
+                        {
+                            <span class="img-badge" style="background:#dc2626;">HOT</span>
+                        }
+                        <span class="img-badge" style="background:#2563eb;">@l.ListingType.Name</span>
+                    </div>
+                </div>
+
+                <!-- Panel gộp -->
+                <div class="panel">
+                    <h1>@l.Title</h1>
+                    <div class="price-main">
+                        <span>@Model.DisplayPriceWithUnit</span>
+                        <span class="chip type-chip">@l.ListingType.Name</span>
+                    </div>
+
+                    <h2 class="section-title-sm" style="margin-top:6px;">Thông tin chi tiết</h2>
+                    <div class="info-grid">
+                        <div class="info-item"><span class="info-label">Giá thuê</span><span class="info-value">@Model.DisplayPriceWithUnit</span></div>
+                        <div class="info-item"><span class="info-label">Diện tích</span><span class="info-value">@l.AreaM2 m²</span></div>
+                        <div class="info-item"><span class="info-label">Giới hạn giới tính</span><span class="info-value">@genderText</span></div>
+                        <div class="info-item"><span class="info-label">Số người tối đa</span><span class="info-value">@(l.MaxOccupants?.ToString() ?? "—")</span></div>
+                        <div class="info-item"><span class="info-label">Giá điện (đ/kWh)</span><span class="info-value">@(l.ElectricityPrice?.ToString() ?? "—")</span></div>
+                        <div class="info-item"><span class="info-label">Giá nước (đ/m³)</span><span class="info-value">@(l.WaterPrice?.ToString() ?? "—")</span></div>
+                        <div class="info-item"><span class="info-label">Tỉnh / Thành phố</span><span class="info-value">@provinceName</span></div>
+                        <div class="info-item"><span class="info-label">Phường / Xã</span><span class="info-value">@wardName</span></div>
+                        <div class="info-item" style="grid-column:span 2;"><span class="info-label">Địa chỉ cụ thể</span><span class="info-value">@fullAddress</span></div>
+                        <div class="info-item"><span class="info-label">Internet</span><span class="info-value">@(l.InternetIncluded ? "Có" : "Không")</span></div>
+                        <div class="info-item"><span class="info-label">Nội thất</span><span class="info-value">@(l.Furnished ? "Đầy đủ" : "Cơ bản / Không")</span></div>
+                        <div class="info-item"><span class="info-label">Ngày đăng</span><span class="info-value">@postedAt</span></div>
+                        @* Removed VIP expiry display per request *@
+                    </div>
+                </div>
+
+                <!-- Panel: Mô tả -->
+                <div class="panel">
+                    <h2 class="section-title-sm">Mô tả</h2>
+                    <p class="desc-text">@l.Description</p>
+                </div>
+
+                <!-- Panel: Tiện nghi -->
+                @if (l.Amenities.Any())
+                {
+                    <div class="panel">
+                        <h2 class="section-title-sm">Tiện nghi khác</h2>
+                        <div class="amenities">
+                            @foreach (var a in l.Amenities.OrderBy(a => a.Name))
+                            {
+                                <span>@a.Name</span>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- Panel cuối: Liên hệ -->
+                <div class="panel">
+                    <h2 class="section-title-sm">Liên hệ người đăng tin</h2>
+                    <div class="contact-grid">
+                        <div class="contact-item"><div class="label">Họ tên</div><div class="value">@l.Owner.FullName</div></div>
+                        <div class="contact-item">
+                            <div class="label">Email</div>
+                            <div class="value">
+                                @if (!string.IsNullOrWhiteSpace(l.Owner.Email))
+                                {
+                                    <a href="mailto:@l.Owner.Email">@l.Owner.Email</a>
+                                }
+                                else
+                                {
+
+                                    <span>Chưa cung cấp</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="contact-item"><div class="label">Đăng</div><div class="value">@Model.Relative(l.CreatedAt)</div></div>
+                    </div>
+                    <div class="contact-actions">
+                        @if (!string.IsNullOrWhiteSpace(ownerPhoneDigits))
+                        {
+                            <a class="btn-contact btn-phone" href="tel:@ownerPhoneRaw"><i class="fas fa-phone"></i> @ownerPhoneRaw</a>
+                        }
+                        else
+                        {
+
+                            <span class="muted">Chưa có số điện thoại</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(zaloUrl))
+                        {
+                            <a class="btn-contact btn-zalo" href="@zaloUrl" target="_blank" rel="noopener"><i class="fas fa-comment-dots"></i> Nhắn Zalo</a>
+                        }
+                    </div>
+                    <div class="notice" style="margin-top:14px;">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <div>
+                            <strong>Lưu ý an toàn:</strong>
+                            <ul style="margin:8px 0 0 18px; padding:0;">
+                                <li>Không chuyển tiền đặt cọc khi chưa đến xem phòng và ký hợp đồng.</li>
+                                <li>Kiểm tra giấy tờ, hợp đồng thuê rõ ràng trước khi thanh toán.</li>
+                                <li>Nếu phát hiện dấu hiệu lừa đảo, vui lòng báo cáo ngay cho chúng tôi.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="owner-card">
+                    <h3 style="margin:0 0 10px;font-size:18px;">Thông tin liên hệ</h3>
+                    <div class="owner-flex">
+                        <div class="owner-avatar">@((l.Owner.FullName ?? "U").Trim().FirstOrDefault())</div>
+                        <div>
+                            <div style="font-weight:600;">@l.Owner.FullName</div>
+                            <div style="font-size:12px;color:#666;">Đăng @Model.Relative(l.CreatedAt)</div>
+                        </div>
+                    </div>
+                    <div class="btn-group" style="margin-top:14px;">
+                        @if (!string.IsNullOrWhiteSpace(ownerPhoneDigits))
+                        {
+                            <a class="btn-contact btn-phone" href="tel:@ownerPhoneRaw">
+                                <i class="fas fa-phone"></i> @ownerPhoneRaw
+                            </a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(zaloUrl))
+                        {
+                            <a class="btn-contact btn-zalo" href="@zaloUrl" target="_blank" rel="noopener">
+                                <i class="fas fa-comment-dots"></i> Nhắn Zalo
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="text-muted" style="font-size:12px;">Chưa có Zalo từ người đăng</div>
+                        }
+
+                        <div class="sub-actions">
+                            <button type="button"
+                                    id="btn-save"
+                                    class="sub-action @(Model.IsFavorited ? "favorited" : "")"
+                                    data-id="@l.ListingId"
+                                    title="@(Model.IsFavorited ? "Bỏ lưu" : "Lưu tin")">
+                                <i class="fas fa-heart"></i>
+                                <span>@(Model.IsFavorited ? "Đã lưu" : "Lưu tin")</span>
+                            </button>
+
+                            <button type="button" class="sub-action" onclick="openShareDrawer()">
+                                <i class="fas fa-share-alt"></i>
+                                <span>Chia sẻ</span>
+                            </button>
+
+                            <button type="button" class="sub-action" onclick="openReportDrawer()">
+                                <i class="fas fa-flag"></i>
+                                <span>Báo cáo</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.LatestListingsSidebar?.Count > 0)
+                {
+                    <div class="owner-card latest-box">
+                        <h3 class="side-title">Tin mới đăng</h3>
+                        <div class="latest-list">
+                            @foreach (var n in Model.LatestListingsSidebar)
+                            {
+                                var cover1 = string.IsNullOrWhiteSpace(n.CoverImage)
+                                ? "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&h=400&fit=crop"
+                                : n.CoverImage;
+                                <a class="latest-item" asp-page="/Detail/Detail" asp-route-id="@n.ListingId" title="@n.Title">
+                                    <div class="latest-thumb">
+                                        <img src="@cover1" alt="@n.Title" loading="lazy" />
+                                    </div>
+                                    <div class="latest-info">
+                                        <div class="latest-title">@n.Title</div>
+                                        <div class="latest-sub">
+                                            <span class="latest-price">@n.DisplayPriceMillions<span class="u">triệu/tháng</span></span>
+                                            <span class="dot">•</span>
+                                            <span class="latest-time">@Model.Relative(n.CreatedAt)</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </aside>
+        </div>
+    </div>
+</section>
+
+<!-- Share Drawer (right) -->
+<div id="shareDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-panel">
+        <div class="drawer-header">
+            <div class="drawer-title">Chia sẻ tin đăng</div>
+            <button class="drawer-close" aria-label="Đóng" onclick="closeDrawer('shareDrawer')">×</button>
+        </div>
+        <div class="drawer-body">
+            <input id="shareLink" class="share-input" value="@shareUrl" readonly />
+            <div class="hint">Sao chép liên kết và gửi cho bạn bè.</div>
+        </div>
+        <div class="drawer-footer">
+            <button class="btn btn-outline" onclick="closeDrawer('shareDrawer')">Đóng</button>
+            <button class="btn btn-primary" onclick="copyShareLink()"><i class="fas fa-copy"></i> Sao chép</button>
+        </div>
+    </div>
+</div>
+
+<!-- Report Drawer (right) -->
+<div id="reportDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-panel">
+        <div class="drawer-header">
+            <div class="drawer-title">Báo cáo tin đăng</div>
+            <button class="drawer-close" aria-label="Đóng" onclick="closeDrawer('reportDrawer')">×</button>
+        </div>
+        <div class="drawer-body">
+            <label for="reportReason" class="hint">Mô tả lý do báo cáo (tối thiểu 10 ký tự)</label>
+            <textarea id="reportReason" class="form-control" rows="8" placeholder="Nhập nội dung báo cáo..."></textarea>
+            <div id="reportErr" class="text-danger" style="display:none;"></div>
+        </div>
+        <div class="drawer-footer">
+            <button class="btn btn-outline" onclick="closeDrawer('reportDrawer')">Hủy</button>
+            <button class="btn btn-primary" onclick="submitReport()"><i class="fas fa-paper-plane"></i> Gửi báo cáo</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Header offset
+        (function () {
+            function setDetailOffset() {
+                var header = document.getElementById('header');
+                var h = header ? header.offsetHeight : 72;
+                document.documentElement.style.setProperty('--detail-header-offset', h + 'px');
+            }
+            document.addEventListener('DOMContentLoaded', setDetailOffset);
+            window.addEventListener('resize', setDetailOffset);
+        })();
+
+        // Gallery logic
+        var galleryIndex = 0;
+        var images = [
+            @for (var i = 0; i < l.ListingImages.Count; i++)
+            {
+                    <text>"@l.ListingImages.ElementAt(i).Url"@((i < l.ListingImages.Count - 1) ? "," : "")</text>
+            }
+        ];
+        function updateMain() { /* unchanged */
+            var main = document.getElementById('main-image');
+            if (!main || images.length === 0) return;
+            galleryIndex = (galleryIndex + images.length) % images.length;
+            main.src = images[galleryIndex];
+            var thumbs = document.querySelectorAll('#thumb-strip .thumb');
+            thumbs.forEach(function(t, idx){ if (idx === galleryIndex) t.classList.add('active'); else t.classList.remove('active'); });
+            var active = document.querySelector('#thumb-strip .thumb.active');
+            if (active && active.scrollIntoView) active.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+        }
+        function selectImage(i){ galleryIndex = i; updateMain(); }
+        function galleryPrev(){ galleryIndex--; updateMain(); }
+        function galleryNext(){ galleryIndex++; updateMain(); }
+
+        // ===== Save / Share / Report =====
+        (function () {
+            const token = document.querySelector('#af-token input[name="__RequestVerificationToken"]')?.value;
+            const saveBtn = document.getElementById('btn-save');
+
+            async function toggleFavorite() {
+                if (!saveBtn) return;
+                if (!token) { alert('Không tìm thấy token bảo mật. Hãy tải lại trang (F5) và thử lại.'); return; }
+                saveBtn.disabled = true;
+                try {
+                    const res = await fetch('@Url.Page(null, "ToggleFavorite", new { id = l.ListingId })', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token
+                        },
+                        body: `__RequestVerificationToken=${encodeURIComponent(token)}`
+                    });
+                    if (res.status === 401) { window.location.href = '/Auth/Login?returnUrl=' + encodeURIComponent(location.pathname); return; }
+                    const data = await res.json();
+                    if (data.requiresLogin) { window.location.href = '/Auth/Login?returnUrl=' + encodeURIComponent(location.pathname); return; }
+                    if (!data.success) { if (data.message) alert(data.message); return; }
+                    const isFav = !!data.favorited;
+                    saveBtn.classList.toggle('favorited', isFav);
+                    saveBtn.title = isFav ? 'Bỏ lưu' : 'Lưu tin';
+                    const span = saveBtn.querySelector('span'); if (span) span.textContent = isFav ? 'Đã lưu' : 'Lưu tin';
+                } catch (e) {
+                    console.error(e);
+                } finally {
+                    saveBtn.disabled = false;
+                }
+            }
+            if (saveBtn) {
+                saveBtn.addEventListener('click', (e) => { e.preventDefault(); toggleFavorite(); });
+            }
+
+            // Drawer helpers
+            window.openDrawer = function (id) { document.getElementById(id)?.classList.add('open'); document.body.style.overflow = 'hidden'; }
+            window.closeDrawer = function (id) { document.getElementById(id)?.classList.remove('open'); document.body.style.overflow = ''; }
+            document.addEventListener('click', function (e) {
+                const drawer = e.target.closest('.drawer');
+                const panel = e.target.closest('.drawer-panel');
+                if (drawer && !panel) { drawer.classList.remove('open'); document.body.style.overflow = ''; }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { closeDrawer('shareDrawer'); closeDrawer('reportDrawer'); }
+            });
+
+            // Share
+            window.openShareDrawer = function () {
+                openDrawer('shareDrawer');
+                const input = document.getElementById('shareLink'); if (input) { input.focus(); input.select(); }
+            }
+            window.copyShareLink = async function () {
+                const input = document.getElementById('shareLink'); if (!input) return;
+                try {
+                    if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(input.value); }
+                    else { input.select(); document.execCommand('copy'); }
+                    alert('Đã sao chép liên kết!');
+                } catch { alert('Không thể sao chép. Hãy chọn và copy thủ công.'); }
+            }
+
+            // Report
+            window.openReportDrawer = function () {
+                const errEl = document.getElementById('reportErr');
+                const txt = document.getElementById('reportReason');
+                if (txt) txt.value = '';
+                if (errEl) errEl.style.display = 'none';
+                openDrawer('reportDrawer');
+                setTimeout(() => document.getElementById('reportReason')?.focus(), 50);
+            }
+            window.submitReport = async function () {
+                if (!token) { alert('Không tìm thấy token bảo mật. Hãy tải lại trang (F5) và thử lại.'); return; }
+                const reasonEl = document.getElementById('reportReason');
+                const errEl = document.getElementById('reportErr');
+                const reason = (reasonEl?.value || '').trim();
+                if (reason.length < 10) { errEl.textContent = 'Vui lòng nhập lý do tối thiểu 10 ký tự.'; errEl.style.display = 'block'; return; }
+                try {
+                    const res = await fetch('@Url.Page(null, "Report", new { id = l.ListingId })', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token
+                        },
+                        body: `reason=${encodeURIComponent(reason)}&__RequestVerificationToken=${encodeURIComponent(token)}`
+                    });
+                    if (!res.ok) { const txt = await res.text(); throw new Error(`HTTP ${res.status}: ${txt}`); }
+                    const data = await res.json();
+                    if (!data.success) { errEl.textContent = data.message || 'Gửi báo cáo thất bại.'; errEl.style.display = 'block'; return; }
+                    closeDrawer('reportDrawer');
+                    alert('Đã gửi báo cáo. Cảm ơn bạn!');
+                } catch (e) {
+                    console.error(e);
+                    errEl.textContent = 'Có lỗi xảy ra. Thử lại sau.';
+                    errEl.style.display = 'block';
+                }
+            }
+        })();
+    </script>
+}

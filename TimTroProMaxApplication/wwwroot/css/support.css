@@ -1,0 +1,7 @@
+.support-page { padding: 2rem 0 3rem; background: var(--bg-secondary); }
+.support-page .grid { display:grid; grid-template-columns: 2fr 1fr; gap:1.25rem; }
+.support-form .form-row { display:grid; grid-template-columns: 1fr 1fr; gap:1rem; }
+.support-form .form-group { display:flex; flex-direction:column; gap:.5rem; margin-top:.5rem; }
+.support-form input, .support-form select, .support-form textarea { padding:.75rem; border:1px solid var(--border-color); border-radius: var(--border-radius); }
+@media(max-width: 992px){ .support-page .grid{ grid-template-columns:1fr; } .support-form .form-row{ grid-template-columns:1fr; } }
+

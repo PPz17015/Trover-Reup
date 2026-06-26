@@ -1,0 +1,779 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="vi-VN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Trover</title>
+    <meta name="description" content="@ViewData["Description"]">
+    <meta name="keywords" content="tìm trọ, phòng trọ, căn hộ, nhà trọ, thuê phòng, tìm nhà, bất động sản">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="~/logo.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="~/css/homepage.css">
+    <link rel="stylesheet" href="~/css/components.css">
+    <style>
+        /* Layout fixes */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+            max-width: 100%;
+            overflow-x: visible;
+        }
+        
+        /* Ensure banner is not covered by main content */
+        body {
+            overflow-x: visible;
+        }
+        
+        /* Ensure no element covers the banner */
+        html, body {
+            overflow-x: visible !important;
+        }
+        
+        /* Make sure main content doesn't cover banner */
+        .main-content,
+        .container,
+        section,
+        article {
+            position: relative;
+            z-index: auto;
+        }
+
+        /* Banner Ads Styles */
+        .banner-ads-container {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            height: 100vh !important;
+            width: 100vw !important;
+            pointer-events: none;
+            z-index: 9999 !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .banner-ad {
+            position: absolute !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 160px !important;
+            height: 600px !important;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            pointer-events: auto !important;
+            display: block !important;
+            text-decoration: none;
+            z-index: 10000 !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            background: transparent;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+            .banner-ad:hover {
+                transform: translateY(-50%) scale(1.02);
+                box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            }
+
+        .banner-ad-left {
+            left: 20px !important;
+        }
+
+        .banner-ad-right {
+            right: 20px !important;
+        }
+        
+        /* Ensure banner images load properly */
+        .banner-ad img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* Prevent any container from affecting banner position */
+        .container {
+            position: relative;
+        }
+        
+        /* Ensure banner is always visible and clickable */
+        .banner-ad-content {
+            width: 100% !important;
+            height: 100% !important;
+            display: block !important;
+        }
+
+        /* Responsive banner ads - Adjust size for smaller screens but always show */
+        @@media (min-width: 1401px) and (max-width: 1600px) {
+            .banner-ad {
+                width: 140px;
+                height: 500px;
+            }
+        }
+        
+        /* Banner always visible on all screen sizes */
+        .banner-ads-container {
+            display: block !important;
+        }
+
+        /* Ensure user menu styles are applied */
+        .user-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .user-avatar {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.1rem;
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        .user-info:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            z-index: 100 !important;
+        }
+
+        .user-dropdown {
+            position: absolute !important;
+            top: calc(100% + 15px) !important;
+            right: 0 !important;
+            min-width: 220px !important;
+            background: white !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 12px !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transform: translateY(-15px) scale(0.95) !important;
+            transition: all 0.3s ease !important;
+            z-index: 999999 !important;
+            display: block !important;
+        }
+
+        .user-menu.user-menu-open .user-dropdown {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateY(0) scale(1) !important;
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-info {
+            cursor: pointer;
+        }
+
+        /* Navbar dropdown styles */
+        .nav-item.dropdown {
+            position: relative;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: block !important; /* Force display */
+        }
+
+        .nav-item.dropdown.active .dropdown-menu {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateY(0) !important;
+            display: block !important;
+        }
+
+        .dropdown-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #374151;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+        }
+
+            .dropdown-link:hover {
+                background-color: #f3f4f6;
+                color: #ff6b35;
+            }
+
+        /* Navbar dropdown visual per request: red bg with green border when open */
+        .nav-item.dropdown.active .dropdown-menu {
+            background: #ff0000 !important;
+            border: 3px solid #00ff00 !important;
+        }
+
+        .dropdown-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem 1.25rem 1rem;
+            background: linear-gradient(135deg, #ff8c69, #ff6b35);
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .user-avatar-large {
+            font-size: 2.5rem;
+            opacity: 0.9;
+        }
+
+        .user-info-large {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .user-name-large {
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .user-email {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+            margin: 0.5rem 0;
+        }
+
+        .user-dropdown .dropdown-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            color: #374151;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-weight: 500;
+            position: relative;
+        }
+
+            .user-dropdown .dropdown-link:hover {
+                background: linear-gradient(90deg, #ff8c69, transparent);
+                color: #ff6b35;
+                padding-left: 1.5rem;
+            }
+
+            .user-dropdown .dropdown-link i {
+                width: 20px;
+                text-align: center;
+                color: #6b7280;
+                font-size: 1rem;
+                transition: all 0.2s ease;
+            }
+
+            .user-dropdown .dropdown-link:hover i {
+                color: #ff6b35;
+                transform: scale(1.1);
+            }
+
+        .logout-link {
+            color: #dc3545 !important;
+            font-weight: 600;
+        }
+
+            .logout-link:hover {
+                background: linear-gradient(90deg, #f8d7da, transparent) !important;
+                color: white !important;
+            }
+
+            .logout-link i {
+                color: #dc3545 !important;
+            }
+
+            .logout-link:hover i {
+                color: white !important;
+                transform: scale(1.1);
+            }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+            .modal-header h3 {
+                margin: 0;
+                font-size: 1.25rem;
+                font-weight: 600;
+                color: #374151;
+            }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+            .modal-close:hover {
+                color: #374151;
+            }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 0.5rem;
+                font-weight: 500;
+                color: #374151;
+            }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+            .form-input:focus {
+                outline: none;
+                border-color: #ff6b35;
+                box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+            }
+
+            .form-input:disabled {
+                background-color: #f9fafb;
+                color: #6b7280;
+            }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container">
+            <div class="header-content">
+                <!-- Logo -->
+                <div class="logo">
+                    <a asp-page="/Home/Home">
+                        <img src="~/logo.png" alt="Trover" class="logo-img">
+                        <span class="logo-text">Trover</span>
+                    </a>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a asp-page="/Home/Home" class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString() == "/Home/Home" ? "active" : "")">Trang chủ</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Categories") == true ? "active" : "")">Tìm trọ <i class="fas fa-chevron-down"></i></a>
+                            <div class="dropdown-menu">
+                                <a asp-page="/Categories/Room" class="dropdown-link">Phòng trọ</a>
+                                <a asp-page="/Categories/Apartment" class="dropdown-link">Căn hộ</a>
+                                <a asp-page="/Categories/House" class="dropdown-link">Nhà nguyên căn</a>
+                                <a asp-page="/Categories/Mini" class="dropdown-link">Tìm người ở ghép</a>
+                                <a asp-page="/Categories/Villa" class="dropdown-link">Biệt thự</a>
+                                <a asp-page="/Categories/Homestay" class="dropdown-link">Homestay</a>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/Home/Home#hero" class="nav-link" id="navSearchLink">Tìm kiếm</a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-page="/Post/Index" class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString() == "/Post/Index" ? "active" : "")">Đăng tin</a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-page="/Payment/Index" class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString() == "/Payment/Index" ? "active" : "")">Thanh toán</a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-page="/Feedback/Index" class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString() == "/Feedback/Index" ? "active" : "")">Phản hồi</a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-page="/Suport/Index" class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString() == "/Suport/Index" ? "active" : "")">Hỗ trợ</a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- User Actions -->
+                <div class="user-actions">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <!-- User Menu -->
+                        <div class="user-menu">
+                            <div class="user-info">
+                                <div class="user-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="user-details">
+                                    <span class="user-name">@User.Identity.Name</span>
+                                    <span class="user-role">Thành viên</span>
+                                </div>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="user-dropdown">
+                                <div class="dropdown-header">
+                                    <div class="user-avatar-large">
+                                        <i class="fas fa-user-circle"></i>
+                                    </div>
+                                    <div class="user-info-large">
+                                        <span class="user-name-large">@User.Identity.Name</span>
+                                        <span class="user-email">@User.FindFirst(ClaimTypes.Email)?.Value</span>
+                                    </div>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <a asp-page="/Profile/Index" class="dropdown-link">
+                                    <i class="fas fa-user"></i>
+                                    <span>Hồ sơ cá nhân</span>
+                                </a>
+                                <a asp-page="/Profile/Index" asp-route-tab="posted" class="dropdown-link">
+                                    <i class="fas fa-list"></i>
+                                    <span>Quản lý tin đăng</span>
+                                </a>
+                                <a asp-page="/Profile/Index" asp-route-tab="saved" class="dropdown-link">
+                                    <i class="fas fa-heart"></i>
+                                    <span>Tin đã lưu</span>
+                                </a>
+                                <a asp-page="/User/Noti" class="dropdown-link">
+                                    <i class="fas fa-bell"></i>
+                                    <span>Thông báo</span>
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a asp-page="/Auth/Logout" class="dropdown-link logout-link">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Đăng xuất</span>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Login/Register Buttons -->
+                        <a asp-page="/Auth/Login" class="btn btn-outline">Đăng nhập</a>
+                        <a asp-page="/Auth/Register" class="btn btn-primary">Đăng ký</a>
+                    }
+                </div>
+
+                <!-- Mobile Menu Toggle -->
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    @{
+        var _pagePath = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+        var _hideBanners = _pagePath.StartsWith("/Payment") || _pagePath.StartsWith("/Post");
+    }
+    @if (!_hideBanners)
+    {
+        <!-- Banner Ads -->
+        <div class="banner-ads-container">
+            <a href="#" class="banner-ad banner-ad-left" target="_blank">
+                <div class="banner-ad-content">
+                    <img src="~/banner1.png" alt="Banner quảng cáo" />
+                </div>
+            </a>
+            <a href="#" class="banner-ad banner-ad-right" target="_blank">
+                <div class="banner-ad-content">
+                    <img src="~/banner2.png" alt="Banner quảng cáo" />
+                </div>
+            </a>
+        </div>
+    }
+
+    <!-- Main Content -->
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="~/logo.png" alt="Trover" class="logo-img">
+                        <span class="logo-text">Trover</span>
+                    </div>
+                    <p class="footer-desc">
+                        Nền tảng tìm trọ số 1 Việt Nam. Kết nối người tìm trọ và chủ nhà một cách nhanh chóng, hiệu quả.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-title">Tìm trọ</h4>
+                    <ul class="footer-links">
+                        <li><a asp-page="/Categories/Room">Phòng trọ</a></li>
+                        <li><a asp-page="/Categories/Apartment">Căn hộ</a></li>
+                        <li><a asp-page="/Categories/House">Nhà nguyên căn</a></li>
+                        <li><a asp-page="/Categories/Mini">Tìm người ở ghép</a></li>
+                        <li><a asp-page="/Categories/Villa">Biệt thự</a></li>
+                        <li><a asp-page="/Categories/Homestay">Homestay</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-title">Hỗ trợ</h4>
+                    <ul class="footer-links">
+                        <li><a asp-page="/Suport/Index">Trung tâm trợ giúp</a></li>
+                        <li><a asp-page="/Suport/Index">Liên hệ</a></li>
+                        <li><a asp-page="/Suport/Index">Báo cáo sự cố</a></li>
+                        <li><a asp-page="/Suport/Index">Góp ý</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-title">Công ty</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Về chúng tôi</a></li>
+                        <li><a href="#">Tuyển dụng</a></li>
+                        <li><a href="#">Điều khoản</a></li>
+                        <li><a href="#">Bảo mật</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-copyright">
+                    <p>&copy; 2025 Trover. Tất cả quyền được bảo lưu.</p>
+                </div>
+                <div class="footer-payment">
+                    <span>Thanh toán an toàn:</span>
+                    <div class="payment-methods">
+                        <i class="fab fa-cc-visa"></i>
+                        <i class="fab fa-cc-mastercard"></i>
+                        <i class="fab fa-cc-paypal"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="backToTop">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.0/axios.min.js"></script>
+    @if (ViewContext.RouteData.Values["page"]?.ToString() == "/Home/Home")
+    {
+        <script src="~/js/homepage.js"></script>
+    }
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // User menu
+            const userMenu = document.querySelector('.user-menu');
+            if (userMenu) {
+                const toggleBtn = userMenu.querySelector('.user-info');
+                const dropdown = userMenu.querySelector('.user-dropdown');
+                const setExpanded = () => toggleBtn?.setAttribute('aria-expanded', userMenu.classList.contains('user-menu-open') ? 'true' : 'false');
+
+                function toggleUserMenu(open) {
+                    const next = (typeof open === 'boolean') ? open : !userMenu.classList.contains('user-menu-open');
+                    userMenu.classList.toggle('user-menu-open', next);
+                    setExpanded();
+                }
+
+                toggleBtn?.addEventListener('click', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    toggleUserMenu();
+                });
+
+                // Hỗ trợ bàn phím
+                toggleBtn?.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault(); toggleUserMenu();
+                    } else if (e.key === 'Escape') {
+                        toggleUserMenu(false);
+                    }
+                });
+
+                // Click ngoài -> đóng
+                document.addEventListener('click', (e) => {
+                    if (!userMenu.contains(e.target)) toggleUserMenu(false);
+                });
+            }
+
+            // Navbar dropdowns
+            const dropdowns = document.querySelectorAll('.nav-item.dropdown');
+            dropdowns.forEach((dropdown) => {
+                const link = dropdown.querySelector('.nav-link');
+                const menu = dropdown.querySelector('.dropdown-menu');
+                if (!link || !menu) return;
+
+                link.addEventListener('click', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    dropdowns.forEach(d => { if (d !== dropdown) d.classList.remove('active'); });
+                    dropdown.classList.toggle('active');
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                dropdowns.forEach(d => { if (!d.contains(e.target)) d.classList.remove('active'); });
+            });
+
+            // "Tìm kiếm": nếu đang ở Home thì chỉ cuộn lên hero, trang khác để trình duyệt điều hướng /Home/Home#hero
+            const navSearchLink = document.getElementById('navSearchLink');
+            const isHome = @((ViewContext.RouteData.Values["page"]?.ToString() == "/Home/Home").ToString().ToLower());
+
+            function scrollToHero() {
+                const target = document.getElementById('hero');
+                if (!target) { window.location.href = '/Home/Home#hero'; return; }
+                const header = document.getElementById('header');
+                const offset = (header?.offsetHeight || 0) + 8;
+                const y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
+
+            if (navSearchLink) {
+                navSearchLink.addEventListener('click', function (e) {
+                    if (isHome) { e.preventDefault(); scrollToHero(); }
+                });
+            }
+        });
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/deepseek-chat.js"></script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

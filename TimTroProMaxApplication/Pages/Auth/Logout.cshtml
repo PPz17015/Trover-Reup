@@ -1,0 +1,30 @@
+@page
+@model TimTroProMaxApplication.Pages.Auth.LogoutModel
+@{
+    ViewData["Title"] = "Đăng xuất";
+    Layout = "~/Pages/Shared/_AuthLayout.cshtml";
+}
+
+<div class="auth-container">
+    <div class="auth-right">
+        <div class="auth-form-container">
+            <div class="auth-form-header">
+                <h2>Đang đăng xuất...</h2>
+                <p>Vui lòng chờ trong giây lát</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto logout after page load
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+            window.location.href = '/';
+        }, 2000);
+    });
+</script>

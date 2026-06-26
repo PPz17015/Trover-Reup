@@ -1,0 +1,17 @@
+.user-page { padding: 2rem 0 3rem; background: var(--bg-secondary); }
+.properties-grid .property-card { display:block; text-decoration:none; color:inherit; }
+
+/* Lock consistent card size for user lists to avoid jumpy layout */
+.properties-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:1rem; }
+.properties-grid .property-card { background:#fff; border:1px solid var(--border-color); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+.properties-grid .property-image { height:180px; overflow:hidden; }
+.properties-grid .property-image img { width:100%; height:100%; object-fit:cover; display:block; }
+.properties-grid .property-content { padding:.75rem; display:flex; flex-direction:column; gap:.35rem; }
+.properties-grid .property-title { font-size:1rem; line-height:1.35; height:1.35em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.properties-grid .property-address { color:#6b7280; font-size:.9rem; margin:.25rem 0 .5rem; height:2.6em; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.properties-grid .property-details { display:flex; gap:.75rem; align-items:baseline; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:1.4em; }
+.properties-grid .property-price { color:#dc2626; font-weight:700; margin-bottom:.25rem; }
+.properties-grid .property-location { color:#6b7280; font-size:.9rem; margin:.25rem 0 .5rem; display:flex; gap:.4rem; align-items:center; }
+.properties-grid .property-features { display:flex; gap:.5rem; font-size:.85rem; color:#374151; }
+.properties-grid .property-meta { color:#9ca3af; font-size:.85rem; margin-top:auto; }
+

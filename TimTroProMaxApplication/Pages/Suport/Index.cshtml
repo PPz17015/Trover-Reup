@@ -1,0 +1,383 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.Suport.IndexModel
+@{
+    ViewData["Title"] = "Liên hệ & Hỗ trợ";
+    ViewData["Description"] = "Các kênh hỗ trợ, thời gian làm việc, phạm vi và hướng dẫn liên hệ Trover";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        /* Page sections */
+        .support-hero {
+            background: linear-gradient(135deg, #fff7ed, #ffffff);
+            border-bottom: 1px solid #f1f5f9;
+            padding: 56px 0 36px;
+            margin-top: 56px; /* offset for header */
+        }
+
+            .support-hero .title {
+                margin: 0 0 10px;
+                font-size: clamp(24px, 3.2vw, 34px);
+                font-weight: 750;
+                line-height: 1.25;
+            }
+
+            .support-hero .subtitle {
+                margin: 0;
+                color: #64748b;
+                font-size: clamp(14px, 2vw, 16px);
+                max-width: 900px;
+            }
+
+        .support-section {
+            padding: 28px 0 64px;
+        }
+
+        .section-header {
+            margin-bottom: 18px;
+        }
+
+        .section-title-sm {
+            margin: 0 0 10px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .section-desc {
+            margin: 0 0 12px;
+            color: #475569;
+        }
+
+        /* Cards / grids */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .contact-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            transition: box-shadow .2s, transform .2s;
+            min-width: 0; /* allow flex children to shrink */
+        }
+
+            .contact-card:hover {
+                box-shadow: 0 8px 24px -12px rgba(0,0,0,.2);
+                transform: translateY(-2px);
+            }
+
+        .contact-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .contact-body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .contact-title {
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+
+        .contact-value {
+            color: #334155;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+            .contact-value a {
+                color: #1d4ed8;
+                text-decoration: none;
+                font-weight: 600;
+                word-break: break-word;
+                overflow-wrap: anywhere;
+                display: inline-block;
+                max-width: 100%;
+            }
+
+                .contact-value a:hover {
+                    text-decoration: underline;
+                }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .info-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .info-item {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #eef2f7;
+        }
+
+            .info-item:last-child {
+                border-bottom: none;
+            }
+
+        .info-label {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 600;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .rich-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+            .rich-card p, .rich-card li {
+                color: #374151;
+            }
+
+            .rich-card ul {
+                margin: 8px 0 0 18px;
+            }
+
+            .rich-card li {
+                margin: 4px 0;
+            }
+
+        .note {
+            margin-top: 16px;
+            background: #fff7ed;
+            border: 1px solid #fdba74;
+            color: #7c2d12;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+            .note i {
+                color: #ea580c;
+                margin-top: 2px;
+            }
+
+        .support-section, .support-hero {
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        @@media (max-width: 768px) {
+            .info-item
+
+        {
+            grid-template-columns: 120px 1fr;
+        }
+
+        }
+    </style>
+}
+
+<section class="support-hero">
+    <div class="container">
+        <h1 class="title">Liên hệ & Hỗ trợ</h1>
+        <p class="subtitle">
+            Trover luôn sẵn sàng đồng hành cùng bạn trong suốt quá trình tìm và đăng tin trọ.
+            Vui lòng lựa chọn kênh phù hợp dưới đây để được hỗ trợ nhanh chóng. Nội dung trang này trình bày
+            đầy đủ kênh liên hệ, thời gian làm việc, phạm vi hỗ trợ và những lưu ý quan trọng.
+        </p>
+    </div>
+</section>
+
+<section class="support-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title-sm">Các kênh hỗ trợ chính</h2>
+            <p class="section-desc">Ưu tiên Email cho nội dung cần theo dõi, Hotline khi cần phản hồi tức thời.</p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-card">
+                <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                <div class="contact-body">
+                    <div class="contact-title">Email</div>
+                    <div class="contact-value">
+                        <a href="mailto:trover@gmail.com">trover@gmail.com</a>
+                    </div>
+                    <small class="text-muted">Phù hợp: Khiếu nại, yêu cầu kỹ thuật, xác minh tin/khóa tài khoản.</small>
+                </div>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                <div class="contact-body">
+                    <div class="contact-title">Hotline</div>
+                    <div class="contact-value">
+                        <a href="tel:0909316890">0909 316 890</a>
+                    </div>
+                    <small class="text-muted">Phù hợp: Tư vấn nhanh, vấn đề khẩn cấp, hỗ trợ thao tác.</small>
+                </div>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-icon"><i class="fab fa-facebook-messenger"></i></div>
+                <div class="contact-body">
+                    <div class="contact-title">Messenger</div>
+                    <div class="contact-value">
+                        <a href="https://facebook.com/trover" target="_blank" rel="noopener">facebook.com/trover</a>
+                    </div>
+                    <small class="text-muted">Phù hợp: Hỏi đáp nhanh, hướng dẫn tính năng cơ bản.</small>
+                </div>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-icon"><i class="fab fa-zalo"></i></div>
+                <div class="contact-body">
+                    <div class="contact-title">Zalo</div>
+                    <div class="contact-value">
+                        <a href="https://zalo.me/trover" target="_blank" rel="noopener">zalo.me/trover</a>
+                    </div>
+                    <small class="text-muted">Phù hợp: Hỗ trợ người dùng di động, gửi hướng dẫn nhanh.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="note">
+            <i class="fas fa-triangle-exclamation"></i>
+            <div>
+                <strong>Lưu ý an toàn:</strong> Trover không yêu cầu chuyển tiền/đặt cọc qua kênh hỗ trợ. Mọi thanh toán chỉ thực hiện trong hệ thống/chính sách chính thức. Tuyệt đối
+                không cung cấp mật khẩu hoặc mã xác thực cho bất kỳ ai.
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="support-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title-sm">Thời gian làm việc & SLA dự kiến</h2>
+            <p class="section-desc">Chúng tôi cố gắng phản hồi trong thời gian sớm nhất theo mức độ ưu tiên.</p>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-item">
+                    <div class="info-label">Giờ làm việc</div>
+                    <div class="info-value">Thứ 2 – Thứ 7, 08:00 – 20:00 (GMT+7)</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Ngoài giờ</div>
+                    <div class="info-value">Hỗ trợ hạn chế qua Email/Hotline (trường hợp khẩn cấp)</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Phản hồi Email</div>
+                    <div class="info-value">Trong vòng 4–24 giờ làm việc</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Hotline</div>
+                    <div class="info-value">Phản hồi tức thời trong giờ làm việc</div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="section-title-sm" style="font-size:16px; margin-bottom:8px;">Ưu tiên xử lý</div>
+                <ul style="margin:0 0 0 18px;">
+                    <li><strong>Cao:</strong> Sự cố thanh toán, lộ thông tin, khóa tài khoản không rõ lý do.</li>
+                    <li><strong>Trung bình:</strong> Lỗi đăng tin, lỗi hiển thị, tin bị từ chối cần giải thích.</li>
+                    <li><strong>Thấp:</strong> Hỏi đáp tính năng, hướng dẫn thao tác.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="support-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title-sm">Phạm vi & hướng dẫn khi liên hệ</h2>
+            <p class="section-desc">Để xử lý nhanh, vui lòng chuẩn bị thông tin càng chi tiết càng tốt.</p>
+        </div>
+
+        <div class="rich-card">
+            <div class="section-title-sm" style="font-size:16px;">Phạm vi hỗ trợ</div>
+            <ul>
+                <li>Đăng ký/đăng nhập, xác thực email/số điện thoại, khôi phục tài khoản.</li>
+                <li>Đăng tin, chỉnh sửa/xóa tin, trạng thái duyệt, gói VIP/HOT, thứ tự hiển thị.</li>
+                <li>Thanh toán, hóa đơn, hoàn tiền theo chính sách, mã khuyến mãi.</li>
+                <li>Báo cáo tin giả mạo, vi phạm, lừa đảo; hướng dẫn xử lý an toàn.</li>
+            </ul>
+
+            <div class="section-title-sm" style="font-size:16px; margin-top:12px;">Nên cung cấp khi liên hệ</div>
+            <ul>
+                <li>Mô tả ngắn gọn vấn đề + thao tác đã thực hiện + thời điểm gặp lỗi.</li>
+                <li>Ảnh chụp màn hình / video (nếu có), mã giao dịch hoặc ID tin đăng liên quan.</li>
+                <li>Thông tin trình duyệt/thiết bị, mạng đang sử dụng (nếu là lỗi hiển thị/kết nối).</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="support-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title-sm">Thông tin công ty & địa chỉ</h2>
+            <p class="section-desc">Bạn có thể liên hệ trực tiếp trong giờ hành chính tại văn phòng.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-item">
+                <div class="info-label">Công ty</div>
+                <div class="info-value">Trover Co., Ltd</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">MST</div>
+                <div class="info-value">0123456789 (ví dụ)</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Địa chỉ</div>
+                <div class="info-value">Tầng 3, Toà Gamma, FUDA</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Bản đồ</div>
+                <div class="info-value">
+                    <a href="https://maps.google.com" target="_blank" rel="noopener">Mở Google Maps</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

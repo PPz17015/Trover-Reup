@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi-VN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Trover</title>
+    <meta name="description" content="Trover - Nền tảng tìm trọ số 1 Việt Nam">
+    <meta name="keywords" content="tìm trọ, phòng trọ, nhà trọ, thuê phòng, @ViewData["Title"]">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="~/logo.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="~/css/auth.css">
+    <link rel="stylesheet" href="~/css/components.css">
+</head>
+<body class="auth-page">
+    @RenderBody()
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.0/axios.min.js"></script>
+    <script src="~/js/auth.js"></script>
+    <script src="~/js/validation.js"></script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,32 @@
+@page
+@model TimTroProMaxApplication.Pages.Auth.AccessDeniedModel
+@{
+    ViewData["Title"] = "Truy cập bị từ chối";
+    Layout = "~/Pages/Shared/_AuthLayout.cshtml";
+}
+
+<div class="auth-container">
+    <div class="auth-right">
+        <div class="auth-form-container">
+            <div class="auth-form-header">
+                <h2>Truy cập bị từ chối</h2>
+                <p>Bạn không có quyền truy cập trang này</p>
+            </div>
+            
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div class="alert-content">
+                    <div class="alert-title">Lỗi 403 - Forbidden</div>
+                    <div class="alert-message">
+                        Bạn không có quyền truy cập vào trang này. Vui lòng liên hệ quản trị viên nếu bạn cho rằng đây là lỗi.
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-switch">
+                <a asp-page="./Login" class="btn btn-primary">Đăng nhập lại</a>
+                <a href="/" class="btn btn-outline">Về trang chủ</a>
+            </div>
+        </div>
+    </div>
+</div>

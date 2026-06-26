@@ -1,0 +1,25 @@
+<svg width="200" height="60" viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="200" height="60" rx="12" fill="url(#gradient)"/>
+  
+  <!-- House Icon -->
+  <path d="M25 35L35 25L45 35V45H30V40H40V35L35 30L30 35V45H25V35Z" fill="white"/>
+  <path d="M30 25H40V30H30V25Z" fill="white"/>
+  
+  <!-- Text -->
+  <text x="55" y="25" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="white">TimTro</text>
+  <text x="55" y="45" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="rgba(255,255,255,0.8)">ProMax</text>
+  
+  <!-- Decorative elements -->
+  <circle cx="160" cy="20" r="3" fill="rgba(255,255,255,0.3)"/>
+  <circle cx="170" cy="30" r="2" fill="rgba(255,255,255,0.2)"/>
+  <circle cx="165" cy="40" r="2.5" fill="rgba(255,255,255,0.25)"/>
+  
+  <!-- Gradient definition -->
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6b35;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e55a2b;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+</svg>

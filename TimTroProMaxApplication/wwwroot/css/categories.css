@@ -1,0 +1,293 @@
+/* Categories Page Styles */
+.categories-page {
+    padding: 20px 0;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+  }
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  
+  .content-wrapper {
+    display: flex;
+    gap: 30px;
+  }
+  
+  .main-content {
+    flex: 1;
+  }
+  
+  .page-header h1 {
+    font-size: 28px;
+    color: #333;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  
+  .page-header p {
+    color: #666;
+    font-size: 16px;
+    margin-bottom: 25px;
+  }
+  
+  /* Filter Tabs */
+  .filter-tabs {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 0;
+  }
+  
+  .filter-tab {
+    background: none;
+    border: none;
+    padding: 15px 0;
+    font-size: 16px;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    position: relative;
+  }
+  
+  .filter-tab.active,
+  .filter-tab:hover {
+    color: #2563eb;
+    border-bottom-color: #2563eb;
+  }
+  
+  /* No Listings */
+  .no-listings {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .no-listings p {
+    font-size: 18px;
+    color: #6b7280;
+    margin: 0;
+  }
+  
+  /* Mini Listing Styles */
+  .mini-listing {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  
+  .mini-listing:last-child {
+    border-bottom: none;
+  }
+  
+  .mini-listing img {
+    width: 60px;
+    height: 45px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  
+  .mini-info {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .mini-info h4 {
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: #374151;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  
+  .mini-price {
+    color: #dc2626;
+    font-weight: 600;
+    font-size: 13px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  
+  .mini-time {
+    color: #9ca3af;
+    font-size: 12px;
+  }
+
+  /* Align price and area on one baseline in listing cards */
+  .listing-details {
+    display: flex;
+    gap: 12px;
+    align-items: baseline; /* keep numbers visually aligned */
+  }
+  .listing-details .price {
+    color: #dc2626;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .listing-details .area {
+    color: #6b7280;
+    line-height: 1.2;
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 1024px) {
+    .content-wrapper {
+      gap: 20px;
+    }
+  
+    .sidebar {
+      width: 280px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .container {
+      padding: 0 15px;
+    }
+  
+    .content-wrapper {
+      flex-direction: column;
+      gap: 25px;
+    }
+  
+    .sidebar {
+      width: 100%;
+      order: -1;
+    }
+  
+    .page-header h1 {
+      font-size: 24px;
+    }
+  
+    .filter-tabs {
+      gap: 15px;
+      overflow-x: auto;
+      padding-bottom: 0;
+    }
+  
+    .filter-tab {
+      padding: 12px 0;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+  
+    .listing-content {
+      flex-direction: column;
+      gap: 15px;
+    }
+  
+    .listing-image {
+      width: 100%;
+      height: 200px;
+    }
+  
+    .contact-info {
+      flex-direction: column;
+      gap: 15px;
+      align-items: flex-start;
+    }
+  
+    .contact-btn {
+      width: 100%;
+      text-align: center;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .page-header h1 {
+      font-size: 20px;
+    }
+  
+    .page-header p {
+      font-size: 14px;
+    }
+  
+    .filter-tabs {
+      gap: 10px;
+    }
+  
+    .filter-tab {
+      padding: 10px 0;
+      font-size: 13px;
+    }
+  
+    .listing-content {
+      padding: 15px;
+    }
+  
+    .listing-title {
+      font-size: 16px;
+    }
+  
+    .price {
+      font-size: 15px;
+    }
+  
+    .area {
+      font-size: 13px;
+    }
+  
+    .description {
+      font-size: 13px;
+    }
+  }
+  
+  /* Loading Animation */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .listing-card {
+    animation: fadeIn 0.5s ease-out;
+  }
+  
+  /* Hover Effects */
+  .listing-card:hover .listing-image img {
+    transform: scale(1.05);
+    transition: transform 0.3s ease;
+  }
+  
+  .listing-card:hover .contact-btn {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  }
+  
+  /* Focus States for Accessibility */
+  .filter-tab:focus,
+  .contact-btn:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+  
+  /* Print Styles */
+  @media print {
+    .sidebar,
+    .filter-tabs,
+    .contact-btn {
+      display: none;
+    }
+  
+    .listing-card {
+      break-inside: avoid;
+      box-shadow: none;
+      border: 1px solid #e5e7eb;
+    }
+  }
+  

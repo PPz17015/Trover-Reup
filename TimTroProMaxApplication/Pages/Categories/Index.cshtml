@@ -1,0 +1,48 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = "Danh mục";
+    ViewData["Description"] = "Danh mục phòng trọ, căn hộ, nhà nguyên căn, căn hộ mini";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/categories.css">
+}
+
+    <section class="categories-page">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title">Danh mục</h1>
+                <p class="section-subtitle">Chọn loại hình phù hợp với nhu cầu của bạn</p>
+            </div>
+            <div class="categories-grid">
+                <a class="category-card" href="room.html">
+                    <div class="category-icon"><i class="fas fa-home"></i></div>
+                    <h3 class="category-title">Phòng trọ</h3>
+                    <p class="category-desc">Phòng trọ giá rẻ, tiện nghi</p>
+                </a>
+                <a class="category-card" href="apartment.html">
+                    <div class="category-icon"><i class="fas fa-building"></i></div>
+                    <h3 class="category-title">Căn hộ</h3>
+                    <p class="category-desc">Căn hộ chung cư cao cấp</p>
+                </a>
+                <a class="category-card" href="house.html">
+                    <div class="category-icon"><i class="fas fa-house-user"></i></div>
+                    <h3 class="category-title">Nhà nguyên căn</h3>
+                    <p class="category-desc">Nhà thuê cho gia đình</p>
+                </a>
+                <a class="category-card" href="mini.html">
+                    <div class="category-icon"><i class="fas fa-bed"></i></div>
+                    <h3 class="category-title">Căn hộ mini</h3>
+                    <p class="category-desc">Căn hộ mini tiện nghi</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/categories.js"></script>
+    <script>document.addEventListener('DOMContentLoaded',function(){window.initCategoriesPage&&window.initCategoriesPage();});</script>
+}
+

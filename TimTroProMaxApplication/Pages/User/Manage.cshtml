@@ -1,0 +1,27 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.User.ManageModel
+@{
+    ViewData["Title"] = "Quản lý tin đăng";
+    ViewData["Description"] = "Chỉnh sửa, nâng cấp, ẩn/hiện hoặc xóa tin";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user.css">
+}
+
+    <section class="user-page">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title">Quản lý tin đăng</h1>
+                <p class="section-subtitle">Chỉnh sửa, nâng cấp, ẩn/hiện hoặc xóa tin</p>
+            </div>
+
+            <div class="list" id="manageList"></div>
+        </div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/manage.js"></script>
+}
+

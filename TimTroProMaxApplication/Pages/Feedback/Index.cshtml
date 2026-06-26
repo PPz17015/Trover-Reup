@@ -1,0 +1,350 @@
+﻿@page
+@model TimTroProMaxApplication.Pages.Feedback.IndexModel
+@{
+    ViewData["Title"] = "Phản hồi";
+    ViewData["Description"] = "Gửi đánh giá và góp ý của bạn cho Trover";
+    Layout = "~/Pages/Shared/_MainLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .fb-page {
+            padding-top: 96px;
+        }
+        @@media (max-width: 640px) {
+            .fb-page
+
+        {
+            padding-top: 84px;
+        }
+
+        }
+
+        .fb-wrap {
+            max-width: 860px;
+            margin: 0 auto 32px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .fb-title {
+            margin: 0 0 10px;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .fb-sub {
+            margin: 0 0 16px;
+            color: #475569;
+        }
+
+        .fb-stats {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .fb-avg {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+            .fb-avg .stars i {
+                color: #f59e0b;
+            }
+
+        .fb-count {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .fb-form {
+            border-top: 1px solid #f1f5f9;
+            padding-top: 16px;
+            margin-top: 6px;
+        }
+
+        .form-row {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+            .form-row.two {
+                grid-template-columns: 1fr 1fr;
+            }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+            .form-input[disabled], .form-input[readonly] {
+                background: #f8fafc;
+                color: #475569;
+                cursor: not-allowed;
+            }
+
+        .form-textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        /* LTR rating */
+        .rating {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+            .rating input {
+                display: none;
+            }
+
+            .rating label {
+                cursor: pointer;
+                font-size: 22px;
+                color: #d1d5db;
+                transition: .15s;
+            }
+
+                .rating label.active {
+                    color: #f59e0b;
+                }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ff6b35;
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+            .btn-primary:hover {
+                background: #e55a2b;
+            }
+
+        .list {
+            margin-top: 22px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .item {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .item-stars i {
+            color: #f59e0b;
+        }
+
+        .item-name {
+            color: #111827;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .item-time {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .item-msg {
+            margin: 8px 0 0;
+            color: #111827;
+            white-space: pre-line;
+        }
+
+        .alert {
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .validation-summary-errors {
+            color: #991b1b;
+            margin-bottom: 8px;
+        }
+    </style>
+}
+
+<section class="container fb-page">
+    <div class="fb-wrap">
+        <h1 class="fb-title">Phản hồi từ người dùng</h1>
+        <p class="fb-sub">Hãy đánh giá trải nghiệm và góp ý để chúng tôi cải thiện tốt hơn.</p>
+
+        <div class="fb-stats">
+            <div class="fb-avg">
+                <span class="stars">
+                    @for (var i = 1; i <= 5; i++)
+                    {
+                        <i class="fas fa-star @(i <= Math.Round(Model.AvgRating) ? "" : "opacity-25")"></i>
+                    }
+                </span>
+                <span>@Model.AvgRating.ToString("0.0")/5</span>
+            </div>
+            <div class="fb-count">(@Model.TotalCount nhận xét)</div>
+        </div>
+
+        @if (TempData["fb_ok"] is string ok && !string.IsNullOrEmpty(ok))
+        {
+            <div class="alert alert-success"><i class="fas fa-check-circle"></i> @ok</div>
+        }
+        @if (TempData["fb_err"] is string err && !string.IsNullOrEmpty(err))
+        {
+            <div class="alert alert-error"><i class="fas fa-times-circle"></i> @err</div>
+        }
+
+        <div class="fb-form">
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="form-row">
+                    <label class="form-label">Đánh giá</label>
+                    <!-- LTR: order 1 -> 5 -->
+                    <div class="rating" id="fb-rating" data-current="@Model.Input?.Rating">
+                        <input type="radio" id="r1" name="Input.Rating" value="1" @(Model.Input?.Rating == 1 ? "checked" : "") />
+                        <label for="r1" title="1 sao"><i class="fas fa-star"></i></label>
+
+                        <input type="radio" id="r2" name="Input.Rating" value="2" @(Model.Input?.Rating == 2 ? "checked" : "") />
+                        <label for="r2" title="2 sao"><i class="fas fa-star"></i></label>
+
+                        <input type="radio" id="r3" name="Input.Rating" value="3" @(Model.Input?.Rating == 3 ? "checked" : "") />
+                        <label for="r3" title="3 sao"><i class="fas fa-star"></i></label>
+
+                        <input type="radio" id="r4" name="Input.Rating" value="4" @(Model.Input?.Rating == 4 ? "checked" : "") />
+                        <label for="r4" title="4 sao"><i class="fas fa-star"></i></label>
+
+                        <input type="radio" id="r5" name="Input.Rating" value="5" @(Model.Input?.Rating is null || Model.Input?.Rating == 5 ? "checked" : "") />
+                        <label for="r5" title="5 sao"><i class="fas fa-star"></i></label>
+                    </div>
+                </div>
+
+                <div class="form-row two">
+                    <div>
+                        <label for="email" class="form-label">Email</label>
+                        @if (Model.IsAuthenticated)
+                        {
+                            <input id="email" class="form-input" type="email" value="@Model.CurrentUserEmail" disabled />
+                        }
+                        else
+                        {
+                            <input id="email" class="form-input" type="email" name="Input.Email" value="@Model.Input?.Email" placeholder="you@example.com" />
+                        }
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label for="msg" class="form-label">Nội dung</label>
+                    <textarea id="msg" class="form-textarea" name="Input.Message" placeholder="Chia sẻ trải nghiệm hoặc góp ý của bạn...">@Model.Input?.Message</textarea>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-paper-plane"></i> Gửi phản hồi
+                </button>
+            </form>
+        </div>
+
+        <div class="list">
+            @foreach (var f in Model.Feedbacks)
+            {
+                <div class="item">
+                    <div class="item-head">
+                        <div>
+                            <div class="item-name">@(!string.IsNullOrWhiteSpace(f.User?.FullName) ? f.User!.FullName : "Ẩn danh")</div>
+                            <div class="item-stars">
+                                @for (var i = 1; i <= f.Rating; i++)
+                                {
+                                    <i class="fas fa-star"></i>
+                                }
+                            </div>
+                        </div>
+                        <div class="item-time">@f.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(f.Message))
+                    {
+                        <div class="item-msg">@f.Message</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const wrap = document.getElementById('fb-rating');
+            if (!wrap) return;
+            const labels = Array.from(wrap.querySelectorAll('label'));
+            const inputs = Array.from(wrap.querySelectorAll('input[type="radio"]'));
+
+            function paint(v) {
+                labels.forEach((lb, idx) => {
+                    const starIndex = idx + 1; // 1..5 left->right
+                    lb.classList.toggle('active', starIndex <= v);
+                });
+            }
+
+            // init
+            const current = parseInt(wrap.getAttribute('data-current') || '5', 10);
+            paint(isNaN(current) ? 5 : current);
+
+            inputs.forEach(inp => {
+                inp.addEventListener('change', () => paint(parseInt(inp.value, 10)));
+            });
+
+            // hover feedback (optional UX)
+            labels.forEach((lb, idx) => {
+                lb.addEventListener('mouseenter', () => paint(idx + 1));
+            });
+            wrap.addEventListener('mouseleave', () => {
+                const sel = inputs.find(i => i.checked);
+                paint(sel ? parseInt(sel.value, 10) : 5);
+            });
+        })();
+    </script>
+}
